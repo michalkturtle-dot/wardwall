@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moje Cvičení</title>
+    <!-- Moderní font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Supabase knihovna -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Horní lišta */
+        .navbar {
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            height: 64px;
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-dot {
+            width: 10px;
+            height: 10px;
+            background-color: var(--primary);
+            border-radius: 3px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s ease;
+        }
+
+        .nav-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke-width: 2;
+        }
+
+        .nav-btn:hover {
+            color: var(--text-main);
+            background-color: #f1f5f9;
+        }
+
+        .nav-btn.active {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Hlavní kontejner */
+        .container {
+            max-width: 1040px;
+            margin: 48px auto;
+            padding: 0 24px;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin: 0 0 6px 0;
+        }
+
+        .page-header p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Mřížka cvičení */
+        .exercises-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        /* Karta cvičení */
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 140px;
+        }
+
+        .card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
+            transform: translateY(-2px);
+        }
+
+        .card-badge {
+            display: inline-block;
+            align-self: flex-start;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary);
+            background-color: var(--primary-light);
+            padding: 4px 10px;
+            border-radius: 6px;
+            margin-bottom: 14px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        /* Prázdný stav (Empty state) */
+        .empty-state {
+            background: var(--bg-surface);
+            border: 1px dashed #cbd5e1;
+            border-radius: var(--radius);
+            padding: 64px 24px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .empty-icon {
+            width: 48px;
+            height: 48px;
+            background-color: #f1f5f9;
+            color: var(--text-muted);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .empty-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .empty-state h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0 0 6px 0;
+            color: var(--text-main);
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin: 0;
+            max-width: 360px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HORNÍ LIŠTA -->
+    <nav class="navbar">
+        <div class="brand">
+            <span class="brand-dot"></span>
+            <span>MojeCvičení</span>
+        </div>
+
+        <div class="nav-links">
+            <button class="nav-btn active" onclick="ukazDomu()">
+                <!-- SVG Domeček -->
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                <span>Domů</span>
+            </button>
+
+            <button class="nav-btn" onclick="ukazEditor()">
+                <!-- SVG Tužtička -->
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                </svg>
+                <span>Vytvořit</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- DOMOVSKÁ OBRAZOVKA -->
+    <main class="container" id="domovska-obrazovka">
+        <div class="page-header">
+            <h1>Moje cvičení</h1>
+            <p>Přehled všech vytvořených aktivit</p>
+        </div>
+        
+        <div id="seznam-cviceni"></div>
+    </main>
+
+    <!-- PRÁZDNÝ EDITOR (připravený na další krok) -->
+    <main class="container" id="editor-obrazovka" style="display: none;">
+        <div class="page-header">
+            <h1>Nové cvičení</h1>
+            <p>Editor šablon</p>
+        </div>
+
+        <div class="empty-state">
+            <div class="empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="3" y1="9" x2="21" y2="9"></line>
+                    <line x1="9" y1="21" x2="9" y2="9"></line>
+                </svg>
+            </div>
+            <h2>Editor zatím není aktivní</h2>
+            <p>Tato sekce je připravená. Až budeš chtít, doplníme sem výběr šablon a tvorbu otázek.</p>
+        </div>
+    </main>
+
+    <script>
+        // Příprava pro Supabase (doplníme později)
+        const SUPABASE_URL = 'SEM_VLOZ_TVOJI_URL';
+        const SUPABASE_KEY = 'SEM_VLOZ_TVUJ_ANON_KLIC';
+
+        // Zatím prázdný seznam cvičení
+        let mojeCviceni = []; 
+
+        function vykresliCviceni() {
+            const kontejner = document.getElementById('seznam-cviceni');
+            kontejner.innerHTML = '';
+
+            if (mojeCviceni.length === 0) {
+                kontejner.className = '';
+                kontejner.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                        </div>
+                        <h2>Zatím tu nic není</h2>
+                        <p>Nemáš vytvořené žádné cvičení. Klikni v horní liště na Vytvořit, jakmile dokončíme editor.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            kontejner.className = 'exercises-grid';
+            mojeCviceni.forEach(cviceni => {
+                const karta = document.createElement('div');
+                karta.className = 'card';
+                karta.innerHTML = `
+                    <span class="card-badge">${cviceni.typ}</span>
+                    <h3 class="card-title">${cviceni.nazev}</h3>
+                `;
+                karta.onclick = () => console.log('Otevírám:', cviceni.nazev);
+                kontejner.appendChild(karta);
+            });
+        }
+
+        function ukazDomu() {
+            document.getElementById('domovska-obrazovka').style.display = 'block';
+            document.getElementById('editor-obrazovka').style.display = 'none';
+            aktualizujTlacitka(0);
+        }
+
+        function ukazEditor() {
+            document.getElementById('domovska-obrazovka').style.display = 'none';
+            document.getElementById('editor-obrazovka').style.display = 'block';
+            aktualizujTlacitka(1);
+        }
+
+        function aktualizujTlacitka(indexAktivniho) {
+            const tlacitka = document.querySelectorAll('.nav-btn');
+            tlacitka.forEach((btn, i) => {
+                btn.classList.toggle('active', i === indexAktivniho);
+            });
+        }
+
+        vykresliCviceni();
+    </script>
+</body>
+</html>
