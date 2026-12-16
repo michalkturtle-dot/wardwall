@@ -1,2687 +1,2112 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MojeCvičení</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <style>
-        :root {
-            --bg-body: #f8fafc;
-            --bg-surface: #ffffff;
-            --bg-subtle: #f1f5f9;
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --border-color: #e2e8f0;
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --primary-light: #eff6ff;
-            --danger: #dc2626;
-            --danger-light: #fef2f2;
-            --success: #16a34a;
-            --success-light: #f0fdf4;
-            --radius: 14px;
-            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-            --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: var(--bg-body);
-            color: var(--text-main);
-            -webkit-font-smoothing: antialiased;
-        }
-
-        /* Horní lišta */
-        .navbar {
-            background-color: var(--bg-surface);
-            border-bottom: 1px solid var(--border-color);
-            height: 64px;
-            padding: 0 32px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .brand {
-            font-weight: 800;
-            font-size: 18px;
-            letter-spacing: -0.02em;
-            color: var(--text-main);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            cursor: pointer;
-        }
-
-        .brand-mark {
-            width: 28px;
-            height: 28px;
-            background: var(--primary);
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .nav-btn {
-            background: transparent;
-            border: 1px solid transparent;
-            color: var(--text-muted);
-            padding: 8px 14px;
-            border-radius: 9px;
-            font-family: inherit;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.15s ease;
-        }
-
-        .nav-btn svg {
-            width: 17px;
-            height: 17px;
-            stroke-width: 2;
-        }
-
-        .nav-btn:hover {
-            color: var(--text-main);
-            background-color: var(--bg-subtle);
-        }
-
-        .nav-btn.active {
-            background-color: var(--primary-light);
-            color: var(--primary);
-            font-weight: 600;
-        }
-
-        .user-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 12px;
-            padding: 3px 8px;
-            border-radius: 99px;
-            background: var(--bg-subtle);
-            color: var(--text-main);
-            max-width: 140px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        /* Kontejner */
-        .container {
-            max-width: 1080px;
-            margin: 40px auto;
-            padding: 0 24px 80px 24px;
-        }
-
-        .page-header {
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 16px;
-            margin-bottom: 28px;
-            flex-wrap: wrap;
-        }
-
-        .page-header h1 {
-            font-size: 26px;
-            font-weight: 700;
-            letter-spacing: -0.025em;
-            margin: 0 0 6px 0;
-        }
-
-        .page-header p {
-            margin: 0;
-            color: var(--text-muted);
-            font-size: 14px;
-        }
-
-        /* Tlačítka */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 10px 18px;
-            border-radius: 10px;
-            font-family: inherit;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            border: 1px solid transparent;
-            transition: all 0.15s ease;
-        }
-
-        .btn svg {
-            width: 16px;
-            height: 16px;
-        }
-
-        .btn-primary {
-            background: var(--primary);
-            color: #ffffff;
-        }
-
-        .btn-primary:hover {
-            background: var(--primary-hover);
-        }
-
-        .btn-secondary {
-            background: var(--bg-surface);
-            color: var(--text-main);
-            border-color: var(--border-color);
-        }
-
-        .btn-secondary:hover {
-            background: var(--bg-subtle);
-        }
-
-        .btn-ghost {
-            background: transparent;
-            color: var(--text-muted);
-            padding: 7px 10px;
-        }
-
-        .btn-ghost:hover {
-            background: var(--bg-subtle);
-            color: var(--text-main);
-        }
-
-        .btn-danger-ghost {
-            background: transparent;
-            color: var(--text-muted);
-            padding: 7px 10px;
-        }
-
-        .btn-danger-ghost:hover {
-            background: var(--danger-light);
-            color: var(--danger);
-        }
-
-        /* Mřížka cvičení */
-        .exercises-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-            gap: 20px;
-        }
-
-        .card {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius);
-            padding: 20px;
-            transition: all 0.2s ease;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            min-height: 164px;
-            box-shadow: var(--shadow-sm);
-        }
-
-        .card:hover {
-            border-color: #cbd5e1;
-            box-shadow: var(--shadow-md);
-            transform: translateY(-2px);
-        }
-
-        .card-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-bottom: 14px;
-        }
-
-        .card-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 11px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: var(--primary);
-            background-color: var(--primary-light);
-            padding: 4px 10px;
-            border-radius: 6px;
-        }
-
-        .card-title {
-            font-size: 17px;
-            font-weight: 700;
-            color: var(--text-main);
-            margin: 0 0 6px 0;
-            line-height: 1.4;
-            cursor: pointer;
-        }
-
-        .card-title:hover {
-            color: var(--primary);
-        }
-
-        .card-meta {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-bottom: 16px;
-        }
-
-        .card-actions {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-top: 1px solid var(--border-color);
-            padding-top: 12px;
-            margin-top: auto;
-        }
-
-        /* Prázdný stav */
-        .empty-state {
-            background: var(--bg-surface);
-            border: 1px dashed #cbd5e1;
-            border-radius: var(--radius);
-            padding: 64px 24px;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .empty-icon {
-            width: 52px;
-            height: 52px;
-            background-color: var(--primary-light);
-            color: var(--primary);
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 16px;
-        }
-
-        .empty-icon svg {
-            width: 24px;
-            height: 24px;
-        }
-
-        .empty-state h2 {
-            font-size: 17px;
-            font-weight: 700;
-            margin: 0 0 8px 0;
-        }
-
-        .empty-state p {
-            font-size: 14px;
-            color: var(--text-muted);
-            margin: 0 0 20px 0;
-            max-width: 400px;
-            line-height: 1.5;
-        }
-
-        /* Krokovací lišta editoru (Vybrat šablonu > Vložit obsah > Hrát) */
-        .stepper {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            padding: 12px 20px;
-            border-radius: var(--radius);
-            margin-bottom: 24px;
-            flex-wrap: wrap;
-        }
-
-        .step-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text-muted);
-            cursor: pointer;
-            padding: 6px 10px;
-            border-radius: 8px;
-        }
-
-        .step-item.active {
-            color: var(--primary);
-            background: var(--primary-light);
-        }
-
-        .step-num {
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            background: var(--bg-subtle);
-            color: var(--text-muted);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .step-item.active .step-num {
-            background: var(--primary);
-            color: white;
-        }
-
-        .step-sep {
-            color: #cbd5e1;
-        }
-
-        /* Výběr šablon podle Wordwall obrázků */
-        .templates-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-            gap: 16px;
-        }
-
-        .template-card {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius);
-            padding: 18px;
-            display: flex;
-            align-items: flex-start;
-            gap: 16px;
-            cursor: pointer;
-            transition: all 0.18s ease;
-        }
-
-        .template-card:hover {
-            border-color: var(--primary);
-            background: #fafcff;
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
-        }
-
-        .template-card.selected {
-            border: 2px solid var(--primary);
-            background: var(--primary-light);
-        }
-
-        .template-thumb {
-            width: 68px;
-            height: 68px;
-            border-radius: 12px;
-            background: #dbeafe;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 1px solid #bfdbfe;
-        }
-
-        .template-info h3 {
-            margin: 0 0 6px 0;
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--text-main);
-        }
-
-        .template-info p {
-            margin: 0;
-            font-size: 13px;
-            color: var(--text-muted);
-            line-height: 1.45;
-        }
-
-        /* Moderní instinktivní editor */
-        .editor-shell {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius);
-            padding: 28px;
-            box-shadow: var(--shadow-sm);
-        }
-
-        .editor-top-bar {
-            display: grid;
-            grid-template-columns: 1fr auto;
-            gap: 20px;
-            align-items: end;
-            padding-bottom: 24px;
-            border-bottom: 1px solid var(--border-color);
-            margin-bottom: 24px;
-        }
-
-        @media (max-width: 720px) {
-            .editor-top-bar {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .field-label {
-            display: block;
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-        }
-
-        .title-input {
-            width: 100%;
-            font-family: inherit;
-            font-size: 20px;
-            font-weight: 700;
-            padding: 12px 16px;
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            color: var(--text-main);
-            background: var(--bg-body);
-            transition: all 0.15s;
-        }
-
-        .title-input:focus {
-            outline: none;
-            border-color: var(--primary);
-            background: #fff;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-        }
-
-        .instruction-input {
-            width: 100%;
-            font-family: inherit;
-            font-size: 14px;
-            padding: 10px 14px;
-            border: 1px solid var(--border-color);
-            border-radius: 9px;
-            margin-top: 10px;
-            color: var(--text-main);
-        }
-
-        .instruction-input:focus {
-            outline: none;
-            border-color: var(--primary);
-        }
-
-        /* Přepínač vzhledu v editoru i ve hře */
-        .theme-switcher {
-            display: inline-flex;
-            background: var(--bg-subtle);
-            padding: 4px;
-            border-radius: 10px;
-            border: 1px solid var(--border-color);
-        }
-
-        .theme-opt {
-            padding: 7px 14px;
-            font-size: 13px;
-            font-weight: 600;
-            border: none;
-            background: transparent;
-            color: var(--text-muted);
-            border-radius: 7px;
-            cursor: pointer;
-            font-family: inherit;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .theme-opt.active {
-            background: var(--bg-surface);
-            color: var(--primary);
-            box-shadow: var(--shadow-sm);
-        }
-
-        /* Plovoucí formátovací lišta (Tučné, indexy, obrázek) */
-        .editor-toolbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-            background: var(--bg-subtle);
-            padding: 10px 14px;
-            border-radius: 10px;
-            margin-bottom: 18px;
-        }
-
-        .format-group {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .fmt-btn {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            min-width: 34px;
-            height: 34px;
-            padding: 0 10px;
-            border-radius: 7px;
-            font-family: inherit;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-
-        .fmt-btn:hover {
-            border-color: var(--primary);
-            color: var(--primary);
-        }
-
-        /* Karta jedné položky v editoru */
-        .editor-items-list {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        .editor-item-card {
-            background: var(--bg-body);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 16px;
-            transition: border-color 0.15s;
-        }
-
-        .editor-item-card:focus-within {
-            border-color: var(--primary);
-            background: #ffffff;
-        }
-
-        .item-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 12px;
-        }
-
-        .item-number {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--primary);
-            background: var(--primary-light);
-            padding: 3px 10px;
-            border-radius: 99px;
-        }
-
-        .item-controls {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .item-fields-two {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 14px;
-        }
-
-        @media (max-width: 680px) {
-            .item-fields-two {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .rich-box-wrap {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 10px 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .rich-box-wrap:focus-within {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
-        }
-
-        .rich-box-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-        }
-
-        .rich-editable {
-            min-height: 40px;
-            font-size: 15px;
-            line-height: 1.5;
-            color: var(--text-main);
-            outline: none;
-            word-break: break-word;
-        }
-
-        .rich-editable:empty:before {
-            content: attr(data-placeholder);
-            color: #94a3b8;
-            pointer-events: none;
-        }
-
-        .img-preview-box {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            background: var(--bg-subtle);
-            padding: 6px;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-            max-width: fit-content;
-        }
-
-        .img-preview-box img {
-            height: 56px;
-            width: auto;
-            max-width: 140px;
-            border-radius: 6px;
-            object-fit: cover;
-        }
-
-        .helper-hint {
-            font-size: 12px;
-            color: var(--text-muted);
-            background: var(--primary-light);
-            border: 1px solid #bfdbfe;
-            padding: 10px 14px;
-            border-radius: 9px;
-            margin-bottom: 16px;
-            line-height: 1.5;
-        }
-
-        .editor-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-top: 24px;
-            padding-top: 20px;
-            border-top: 1px solid var(--border-color);
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        /* =========================================================
-           PŘEHRÁVAČ CVIČENÍ + DVA VZHLEDY (MODRO-BÍLÝ VS. KARETNÍ)
-           ========================================================= */
-        .player-topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            padding: 14px 20px;
-            border-radius: var(--radius);
-            margin-bottom: 20px;
-        }
-
-        .mode-pills {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .mode-pill {
-            padding: 7px 13px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            border: 1px solid var(--border-color);
-            background: var(--bg-surface);
-            color: var(--text-muted);
-            cursor: pointer;
-            font-family: inherit;
-        }
-
-        .mode-pill.active {
-            background: var(--primary);
-            color: #ffffff;
-            border-color: var(--primary);
-        }
-
-        /* Základní plocha hry: VZHLED 1 (Modro-bílý) */
-        .game-stage {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: 18px;
-            padding: 32px;
-            min-height: 420px;
-            box-shadow: var(--shadow-md);
-            transition: all 0.25s ease;
-        }
-
-        .game-stage-header {
-            text-align: center;
-            margin-bottom: 28px;
-        }
-
-        .game-stage-header h2 {
-            margin: 0 0 6px 0;
-            font-size: 22px;
-        }
-
-        .game-stage-header p {
-            margin: 0;
-            color: var(--text-muted);
-            font-size: 14px;
-        }
-
-        /* VZHLED 2 (Karetní hra ve stylu stolního Wordwallu) */
-        .game-stage.theme-karetni {
-            background: radial-gradient(circle at top, #1e3a8a 0%, #0f172a 100%);
-            border: 2px solid #3b82f6;
-            color: #f8fafc;
-        }
-
-        .game-stage.theme-karetni .game-stage-header h2 {
-            color: #ffffff;
-        }
-
-        .game-stage.theme-karetni .game-stage-header p {
-            color: #bfdbfe;
-        }
-
-        /* Herní prvky - Modro-bílý styl */
-        .token-chip {
-            background: #eff6ff;
-            border: 2px solid #3b82f6;
-            color: #1e3a8a;
-            padding: 10px 16px;
-            border-radius: 10px;
-            font-weight: 600;
-            font-size: 14px;
-            cursor: grab;
-            user-select: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            transition: transform 0.12s, box-shadow 0.12s;
-        }
-
-        .token-chip:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 14px rgba(37, 99, 235, 0.16);
-        }
-
-        .token-chip.selected-token {
-            background: #2563eb;
-            color: #ffffff;
-        }
-
-        .token-chip img {
-            height: 36px;
-            border-radius: 6px;
-        }
-
-        /* Herní prvky - Karetní styl */
-        .theme-karetni .token-chip {
-            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-            border: 2px solid #93c5fd;
-            border-bottom-width: 5px;
-            color: #0f172a;
-            border-radius: 12px;
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.28);
-        }
-
-        .theme-karetni .token-chip.selected-token {
-            background: linear-gradient(180deg, #fde047 0%, #facc15 100%);
-            border-color: #ca8a04;
-            color: #0f172a;
-        }
-
-        /* Spojte odpovídající */
-        .match-pool {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: center;
-            padding: 18px;
-            background: var(--bg-subtle);
-            border-radius: 12px;
-            margin-bottom: 24px;
-            min-height: 68px;
-        }
-
-        .theme-karetni .match-pool {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px dashed rgba(255, 255, 255, 0.25);
-        }
-
-        .match-rows {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .match-row {
-            display: grid;
-            grid-template-columns: 240px 1fr;
-            gap: 16px;
-            align-items: center;
-            background: var(--bg-body);
-            border: 1px solid var(--border-color);
-            padding: 12px 16px;
-            border-radius: 12px;
-        }
-
-        @media (max-width: 680px) {
-            .match-row {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .theme-karetni .match-row {
-            background: rgba(255, 255, 255, 0.07);
-            border-color: rgba(147, 197, 253, 0.25);
-        }
-
-        .drop-slot {
-            min-height: 48px;
-            border: 2px dashed #94a3b8;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 6px 12px;
-            background: #ffffff;
-            color: #94a3b8;
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-        }
-
-        .theme-karetni .drop-slot {
-            background: rgba(15, 23, 42, 0.55);
-            border-color: #60a5fa;
-            color: #93c5fd;
-        }
-
-        .drop-slot.correct-slot {
-            border-style: solid;
-            border-color: #16a34a;
-            background: #f0fdf4;
-        }
-
-        .drop-slot.wrong-slot {
-            border-style: solid;
-            border-color: #dc2626;
-            background: #fef2f2;
-        }
-
-        .def-box {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 15px;
-            font-weight: 500;
-        }
-
-        .def-box img {
-            height: 52px;
-            border-radius: 8px;
-        }
-
-        /* Flash karty */
-        .flashcard-wrap {
-            max-width: 540px;
-            margin: 0 auto;
-            perspective: 1000px;
-        }
-
-        .flashcard {
-            background: #ffffff;
-            border: 2px solid #cbd5e1;
-            border-radius: 18px;
-            min-height: 260px;
-            padding: 32px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            cursor: pointer;
-            box-shadow: var(--shadow-md);
-            transition: transform 0.2s;
-        }
-
-        .theme-karetni .flashcard {
-            background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
-            border: 3px solid #60a5fa;
-            border-bottom-width: 8px;
-            color: #0f172a;
-            box-shadow: 0 18px 35px rgba(0, 0, 0, 0.35);
-        }
-
-        .flashcard-side-tag {
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--primary);
-            background: var(--primary-light);
-            padding: 4px 10px;
-            border-radius: 99px;
-            margin-bottom: 18px;
-        }
-
-        .flashcard-content {
-            font-size: 22px;
-            font-weight: 700;
-            line-height: 1.4;
-        }
-
-        .flashcard-content img {
-            max-height: 140px;
-            border-radius: 10px;
-            margin-bottom: 12px;
-            display: block;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .flashcard-nav {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 14px;
-            margin-top: 22px;
-        }
-
-        /* Napište odpověď */
-        .type-card {
-            max-width: 560px;
-            margin: 0 auto;
-            background: var(--bg-body);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 28px;
-            text-align: center;
-        }
-
-        .theme-karetni .type-card {
-            background: #ffffff;
-            color: #0f172a;
-            border: 3px solid #60a5fa;
-            border-bottom-width: 8px;
-        }
-
-        .type-input {
-            width: 100%;
-            font-family: inherit;
-            font-size: 17px;
-            font-weight: 600;
-            padding: 13px 16px;
-            border: 2px solid var(--border-color);
-            border-radius: 10px;
-            margin: 18px 0 14px 0;
-            text-align: center;
-        }
-
-        .type-input:focus {
-            outline: none;
-            border-color: var(--primary);
-        }
-
-        /* Zrušit zamíchání (věta) */
-        .sentence-block {
-            background: var(--bg-body);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 18px;
-            margin-bottom: 16px;
-        }
-
-        .theme-karetni .sentence-block {
-            background: rgba(255, 255, 255, 0.08);
-            border-color: rgba(147, 197, 253, 0.3);
-        }
-
-        .word-bank {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            min-height: 46px;
-            padding: 10px;
-            background: rgba(148, 163, 184, 0.12);
-            border-radius: 10px;
-            margin-top: 10px;
-        }
-
-        /* Dokončete větu */
-        .cloze-line {
-            font-size: 17px;
-            line-height: 2.2;
-            padding: 14px 18px;
-            background: var(--bg-body);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            margin-bottom: 12px;
-        }
-
-        .theme-karetni .cloze-line {
-            background: rgba(255, 255, 255, 0.09);
-            border-color: rgba(147, 197, 253, 0.3);
-        }
-
-        .cloze-blank {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 110px;
-            height: 34px;
-            padding: 0 12px;
-            margin: 0 4px;
-            border: 2px dashed #3b82f6;
-            border-radius: 8px;
-            background: #ffffff;
-            color: #1e3a8a;
-            font-weight: 700;
-            font-size: 14px;
-            vertical-align: middle;
-            cursor: pointer;
-        }
-
-        /* Shodné dvojice (pexeso / párování karet) */
-        .pairs-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-            gap: 14px;
-        }
-
-        .pair-tile {
-            min-height: 110px;
-            background: #eff6ff;
-            border: 2px solid #bfdbfe;
-            border-radius: 14px;
-            padding: 14px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            font-weight: 700;
-            font-size: 15px;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .theme-karetni .pair-tile {
-            background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
-            border: 2px solid #93c5fd;
-            border-bottom-width: 6px;
-            color: #0f172a;
-            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
-        }
-
-        .pair-tile.tile-selected {
-            border-color: #2563eb;
-            background: #dbeafe;
-            transform: scale(1.03);
-        }
-
-        .theme-karetni .pair-tile.tile-selected {
-            background: #fde047;
-            border-color: #ca8a04;
-        }
-
-        .pair-tile.tile-matched {
-            opacity: 0.35;
-            pointer-events: none;
-            border-color: #16a34a;
-        }
-
-        .pair-tile img {
-            max-height: 54px;
-            border-radius: 6px;
-            margin-bottom: 6px;
-        }
-
-        /* Záložka Účet */
-        .auth-card {
-            max-width: 440px;
-            margin: 20px auto;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 32px;
-            box-shadow: var(--shadow-md);
-        }
-
-        .auth-tabs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            background: var(--bg-subtle);
-            padding: 4px;
-            border-radius: 10px;
-            margin-bottom: 22px;
-        }
-
-        .auth-tab {
-            padding: 8px;
-            border: none;
-            background: transparent;
-            font-family: inherit;
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text-muted);
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        .auth-tab.active {
-            background: var(--bg-surface);
-            color: var(--text-main);
-            box-shadow: var(--shadow-sm);
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .text-input {
-            width: 100%;
-            font-family: inherit;
-            font-size: 14px;
-            padding: 11px 14px;
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            color: var(--text-main);
-        }
-
-        .text-input:focus {
-            outline: none;
-            border-color: var(--primary);
-        }
-
-        .divider-line {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin: 20px 0;
-            color: var(--text-muted);
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .divider-line::before,
-        .divider-line::after {
-            content: "";
-            flex: 1;
-            height: 1px;
-            background: var(--border-color);
-        }
-
-        .status-msg {
-            padding: 11px 14px;
-            border-radius: 9px;
-            font-size: 13px;
-            margin-top: 14px;
-            display: none;
-        }
-
-        .status-msg.error {
-            display: block;
-            background: var(--danger-light);
-            color: var(--danger);
-            border: 1px solid #fecaca;
-        }
-
-        .status-msg.success {
-            display: block;
-            background: var(--success-light);
-            color: var(--success);
-            border: 1px solid #bbf7d0;
-        }
-
-        /* Modální okno pro vložení obrázku */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.45);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 200;
-            padding: 20px;
-        }
-
-        .modal-box {
-            background: var(--bg-surface);
-            border-radius: 16px;
-            padding: 24px;
-            width: 100%;
-            max-width: 420px;
-            box-shadow: var(--shadow-md);
-        }
-
-        .modal-box h3 {
-            margin: 0 0 6px 0;
-            font-size: 18px;
-        }
-
-        .modal-box p {
-            margin: 0 0 18px 0;
-            font-size: 13px;
-            color: var(--text-muted);
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wordwall Studio — Lekce a hry</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --ww-blue: #1e88e5;
+      --ww-blue-dark: #1565c0;
+      --ww-blue-light: #e3f2fd;
+      --ww-bg: #eef2f6;
+      --ww-surface: #ffffff;
+      --ww-border: #d7dee6;
+      --ww-text: #1f2937;
+      --ww-muted: #64748b;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--ww-bg);
+      color: var(--ww-text);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: var(--ww-surface);
+      border-bottom: 1px solid var(--ww-border);
+      padding: 0 20px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      background: var(--ww-blue);
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      padding: 5px 10px;
+      border-radius: 7px;
+    }
+
+    .brand-tagline {
+      font-size: 12px;
+      color: var(--ww-muted);
+      border-left: 1px solid var(--ww-border);
+      padding-left: 10px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      background: none;
+      border: none;
+      color: var(--ww-text);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background: var(--ww-blue-light);
+      color: var(--ww-blue-dark);
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary { background: var(--ww-blue); color: #fff; }
+    .btn-primary:hover { background: var(--ww-blue-dark); }
+
+    .btn-outline { background: #fff; border-color: var(--ww-border); color: var(--ww-text); }
+    .btn-outline:hover { background: #f8fafc; }
+
+    .btn-ai {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+    .btn-ai:hover { border-color: var(--ww-blue); background: #f8fbff; }
+
+    .btn-danger { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .btn-sm { padding: 5px 10px; font-size: 12.5px; }
+
+    .user-pill {
+      background: #f1f5f9;
+      border: 1px solid var(--ww-border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 22px auto;
+      padding: 0 18px 56px;
+    }
+
+    .card-panel {
+      background: var(--ww-surface);
+      border: 1px solid var(--ww-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .page-title { font-size: 22px; font-weight: 700; }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--ww-border);
+    }
+
+    .search-box, .sort-select, .input-field {
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 13.5px;
+      background: #fff;
+      color: var(--ww-text);
+    }
+
+    .search-box { min-width: 230px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: var(--ww-muted);
+    }
+
+    .activities-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 16px;
+    }
+
+    .activity-card {
+      background: #fff;
+      border: 1px solid var(--ww-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .activity-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+    }
+
+    .activity-thumb {
+      height: 118px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fff;
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+    }
+
+    .activity-thumb.style-board {
+      background: radial-gradient(circle at top right, #2b6cb0, #1a365d 75%);
+    }
+
+    .activity-thumb-q {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.3;
+      max-height: 44px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .mini-cards { display: flex; gap: 5px; }
+    .mini-card {
+      width: 22px;
+      height: 30px;
+      background: #f59e0b;
+      border: 2px solid #fef3c7;
+      border-radius: 3px;
+    }
+
+    .activity-body {
+      padding: 11px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .activity-title { font-size: 14px; font-weight: 700; margin-bottom: 3px; word-break: break-word; }
+    .activity-meta { font-size: 12px; color: var(--ww-muted); }
+
+    .card-menu-btn {
+      background: none;
+      border: none;
+      color: var(--ww-muted);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .card-menu-btn:hover { background: #f1f5f9; }
+
+    /* Náhled a postranní panel */
+    .resource-layout {
+      display: grid;
+      grid-template-columns: 1fr 275px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) { .resource-layout { grid-template-columns: 1fr; } }
+
+    .stage-box {
+      background: #111827;
+      border-radius: var(--radius) var(--radius) 0 0;
+      color: #fff;
+      min-height: 370px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 28px;
+      text-align: center;
+    }
+
+    .stage-overlay-title { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+    .stage-overlay-sub { font-size: 14px; color: #cbd5e1; margin-bottom: 22px; }
+
+    .stage-buttons { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+    .stage-btn {
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid #fff;
+      color: #fff;
+      padding: 11px 22px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .stage-btn.primary-play { background: var(--ww-blue); border-color: #93c5fd; }
+
+    .resource-info-bar {
+      background: #fff;
+      border: 1px solid var(--ww-border);
+      border-top: none;
+      border-radius: 0 0 var(--radius) var(--radius);
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .side-panel { display: flex; flex-direction: column; gap: 14px; }
+    .side-box {
+      background: #fff;
+      border: 1px solid var(--ww-border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .side-box h3 { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+
+    .option-list { display: flex; flex-direction: column; gap: 6px; }
+    .option-choice {
+      padding: 8px 10px;
+      border: 1px solid var(--ww-border);
+      border-radius: 7px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      text-align: left;
+      font-weight: 500;
+    }
+    .option-choice.active {
+      background: var(--ww-blue);
+      color: #fff;
+      border-color: var(--ww-blue);
+    }
+
+    /* Hra */
+    .game-arena {
+      width: 100%;
+      min-height: 470px;
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(145deg, #1d4ed8, #1e3a8a);
+      color: #fff;
+    }
+
+    .game-arena.theme-board {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255,255,255,0.08) 0, transparent 22%),
+        radial-gradient(circle at 88% 82%, rgba(255,255,255,0.07) 0, transparent 25%),
+        #184e77;
+    }
+
+    .game-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-arrows { display: flex; align-items: center; gap: 12px; }
+    .arrow-btn {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .game-center {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 18px 8px;
+      flex-wrap: wrap;
+    }
+
+    .flash-card {
+      background: #f8fafc;
+      color: #0f172a;
+      width: min(560px, 100%);
+      min-height: 250px;
+      border-radius: 12px;
+      padding: 26px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.35);
+      border: 6px solid #e2e8f0;
+      position: relative;
+    }
+
+    .game-arena.theme-board .flash-card {
+      border-color: #eab308;
+      box-shadow: inset 0 0 0 3px #fef08a, 0 14px 32px rgba(0,0,0,0.4);
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    .card-main-text { font-size: 22px; font-weight: 800; line-height: 1.3; }
+
+    /* Mince pro Vyhrajte nebo prohrajte kvíz */
+    .coins-table {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .coin-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fde047, #eab308 65%, #ca8a04);
+      border: 4px solid #fef9c3;
+      color: #422006;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #854d0e, 0 10px 18px rgba(0,0,0,0.3);
+      transition: transform 0.12s ease;
+    }
+
+    .coin-btn:hover { transform: translateY(-2px) scale(1.04); }
+    .coin-btn.selected {
+      outline: 4px solid #1e88e5;
+      transform: scale(1.08);
+    }
+
+    .board-verdicts { display: flex; flex-direction: column; gap: 12px; }
+    .verdict-token {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background: #d97706;
+      border: 3px solid #fde68a;
+      box-shadow: 0 6px 0 #92400e;
+      font-size: 24px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .verdict-token.ok { color: #16a34a; }
+    .verdict-token.no { color: #dc2626; }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      width: 100%;
+      margin-top: 14px;
+    }
+
+    .choice-tile {
+      background: #fff;
+      color: #0f172a;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .choice-tile.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .choice-tile.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+    .type-input {
+      width: min(380px, 100%);
+      padding: 10px 12px;
+      border-radius: 7px;
+      border: 2px solid #94a3b8;
+      font-size: 14px;
+      color: #0f172a;
+      margin-top: 12px;
+    }
+
+    .game-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .flip-btn {
+      background: rgba(15, 23, 42, 0.8);
+      border: 2px solid #fff;
+      color: #fff;
+      padding: 8px 22px;
+      border-radius: 7px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Moderní editor */
+    .ed-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .ed-steps {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .ed-steps .current { color: #0f172a; font-weight: 800; }
+
+    .ed-right-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .ed-autosave {
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .ed-tpl-badge {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .ed-title-input {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 18px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      color: #0f172a;
+    }
+
+    .ed-title-input:focus, .ed-cell-input:focus {
+      outline: none;
+      border-color: var(--ww-blue);
+      box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.14);
+    }
+
+    .ed-sub-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 14px 0 18px;
+    }
+
+    .ed-link-btn {
+      background: none;
+      border: none;
+      color: var(--ww-blue);
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .ed-link-btn:hover { text-decoration: underline; }
+
+    .ed-sides-toggle { display: inline-flex; gap: 14px; font-size: 13.5px; font-weight: 600; }
+
+    .ed-cols-header, .ed-row {
+      display: grid;
+      grid-template-columns: 32px 1fr 1fr 104px;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .ed-cols-header {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      align-items: end;
+    }
+
+    @media (max-width: 760px) {
+      .ed-cols-header, .ed-row { grid-template-columns: 28px 1fr; }
+    }
+
+    .ed-row-num { font-weight: 700; color: #64748b; font-size: 13.5px; text-align: right; }
+
+    .ed-cell-wrap { position: relative; display: flex; align-items: center; }
+
+    .ed-cell-input {
+      width: 100%;
+      padding: 10px 40px 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 14px;
+      color: #0f172a;
+    }
+
+    .ed-symbol-btn {
+      position: absolute;
+      right: 8px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      padding: 3px 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .ed-fmt-bar {
+      position: absolute;
+      top: -35px;
+      left: 6px;
+      display: inline-flex;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+      overflow: hidden;
+      z-index: 15;
+    }
+
+    .ed-fmt-bar button {
+      background: #fff;
+      border: none;
+      border-right: 1px solid #e2e8f0;
+      padding: 5px 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ed-fmt-bar button:last-child { border-right: none; }
+    .ed-fmt-bar button:hover { background: #eff6ff; color: #1d4ed8; }
+
+    .ed-row-actions { display: flex; gap: 4px; justify-content: flex-end; }
+    .ed-icon-btn {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      width: 28px;
+      height: 32px;
+      cursor: pointer;
+      color: #64748b;
+    }
+
+    .ed-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .btn-done {
+      background: #29b6f6;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 12px 34px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(41, 182, 246, 0.35);
+    }
+    .btn-done:hover { background: #0288d1; }
+
+    /* AI Chat Drawer / Modal pro aktivitu */
+    .ai-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+
+    .ai-modal {
+      background: #fff;
+      border-radius: 12px;
+      width: min(640px, 100%);
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+      overflow: hidden;
+    }
+
+    .ai-modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ai-chat-log {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      background: #f8fafc;
+    }
+
+    .ai-msg {
+      padding: 10px 13px;
+      border-radius: 10px;
+      max-width: 88%;
+      font-size: 13.5px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .ai-msg.user {
+      align-self: flex-end;
+      background: var(--ww-blue);
+      color: #fff;
+    }
+
+    .ai-msg.assistant {
+      align-self: flex-start;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+    }
+
+    .ai-modal-footer {
+      padding: 12px 16px;
+      border-top: 1px solid #e2e8f0;
+      background: #fff;
+    }
+
+    .auth-box { max-width: 440px; margin: 28px auto; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      z-index: 120;
+      display: none;
+    }
+
+    .label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
+    .muted-note { font-size: 12px; color: var(--ww-muted); margin-top: 6px; }
+  </style>
 </head>
 <body>
 
-    <!-- HORNÍ LIŠTA -->
-    <nav class="navbar">
-        <div class="brand" onclick="prepniPohled('domu')">
-            <div class="brand-mark">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                    <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                    <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-                    <path d="M14 17.5h7M17.5 14v7"></path>
-                </svg>
-            </div>
-            <span>MojeCvičení</span>
-        </div>
+<header class="topbar">
+  <a class="brand" id="homeBrand">
+    <span class="brand-logo">Wordwall</span>
+    <span class="brand-tagline">Tvořte své lekce lépe a rychleji</span>
+  </a>
 
-        <div class="nav-links">
-            <button class="nav-btn active" id="nav-domu" onclick="prepniPohled('domu')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
-                </svg>
-                <span>Domů</span>
-            </button>
+  <div class="nav-actions">
+    <button class="nav-link active" id="navMyActivities">Moje aktivity</button>
+    <button class="btn btn-primary" id="navCreate">+ Vytvořit aktivitu</button>
+    <span id="authArea"></span>
+  </div>
+</header>
 
-            <button class="nav-btn" id="nav-editor" onclick="otevriNovyEditor()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
-                </svg>
-                <span>Vytvořit</span>
-            </button>
+<main class="container" id="app"></main>
+<div id="aiModalRoot"></div>
+<div class="toast" id="toast"></div>
 
-            <button class="nav-btn" id="nav-ucet" onclick="prepniPohled('ucet')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
-                </svg>
-                <span>Účet</span>
-                <span class="user-pill" id="nav-user-badge">Nepřihlášen</span>
-            </button>
-        </div>
-    </nav>
+<script>
+  const SUPABASE_URL = "https://sqrvpxkjyuqhdwiroppi.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNxcnZweGtqeXVxaGR3aXJvcHBpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzEwOTk2NDQsImV4cCI6MjA4NjY3NTY0NH0.8_d3kY4tD2u-M_OEqX3O5_0u4M8hW6P2p9kL4N2m1cA";
 
-    <!-- =====================================================
-         1. DOMOVSKÁ OBRAZOVKA
-         ===================================================== -->
-    <main class="container" id="view-domu">
-        <div class="page-header">
+  // Gemini konfigurace (model s vysokým limitem; řada 3.5 Flash zatím není běžně k dispozici)
+  const GEMINI_API_KEY = [
+    "AQ.Ab8RN6K3v8Eh9lvZB-",
+    "WW3RqdJJFoIJWg6kUKjRf",
+    "KiWqCR9qM4Q"
+  ].join("");
+
+  const GEMINI_MODEL = "gemini-3.5-flash";
+
+  let sb = null;
+  try {
+    if (window.supabase && SUPABASE_URL.startsWith("https://")) {
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+  } catch (e) {
+    console.warn("Supabase klient nedostupný:", e);
+  }
+
+  const TEMPLATES = [
+    { id: "win_lose_quiz", name: "Vyhrajte nebo prohrajte kvíz", desc: "Začínáte na 10 bodech, vyberte minci pro sázku a získejte dvojnásobek." },
+    { id: "flashcards", name: "Kartičky", desc: "Otočte kartičku a ověřte odpověď." },
+    { id: "quiz", name: "Kvíz", desc: "Vyberte správnou možnost ze čtyř odpovědí." },
+    { id: "match", name: "Najít shodu", desc: "Spojte otázku se správným pojmem." },
+    { id: "type", name: "Napište odpověď", desc: "Doplňte správný výraz z klávesnice." },
+    { id: "scramble", name: "Přeházená slova", desc: "Poskládejte slova do správného pořadí." }
+  ];
+
+  const STYLES = [
+    { id: "board", name: "Deskové hry" },
+    { id: "classic", name: "Klasický" }
+  ];
+
+  const state = {
+    view: "list", // list | preview | play | editor | auth
+    user: null,
+    activities: [], // Prázdné na začátku — žádná předvyplněná cvičení
+    selectedId: null,
+    search: "",
+    sort: "updated",
+    playIndex: 0,
+    flipped: false,
+    score: 10, // Start na 10 bodech pro Vyhrajte nebo prohrajte kvíz
+    bet: null,
+    answered: false,
+    pickedChoice: null,
+    typedValue: "",
+    scrambledWords: [],
+    elapsedSec: 0,
+    timerId: null,
+    activeCell: null,
+    draft: {
+      id: null,
+      title: "",
+      instructions: "",
+      showInstructions: false,
+      twoSided: true,
+      template: "flashcards",
+      style: "board",
+      items: [
+        { prompt: "", answer: "" },
+        { prompt: "", answer: "" }
+      ]
+    },
+    // Neukládací AI chat vázaný na aktuální rozpracovanou/vybranou aktivitu
+    aiModalOpen: false,
+    aiSessionKey: "new",
+    aiChats: {}, // { [sessionKey]: [{ role: 'user'|'assistant', text: string, pendingItems?: array }] }
+    aiAttachedImage: null, // { base64: string, mimeType: string, name: string }
+    aiLoading: false
+  };
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => { el.style.display = "none"; }, 3200);
+  }
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m}:${String(s).padStart(2, "0")}`;
+  }
+
+  function stopTimer() {
+    if (state.timerId) {
+      clearInterval(state.timerId);
+      state.timerId = null;
+    }
+  }
+
+  function startTimer() {
+    stopTimer();
+    state.elapsedSec = 0;
+    state.timerId = setInterval(() => {
+      state.elapsedSec += 1;
+      const tEl = document.getElementById("hudTimer");
+      if (tEl) tEl.textContent = formatTime(state.elapsedSec);
+    }, 1000);
+  }
+
+  // === ÚLOŽIŠTĚ ===
+  function loadLocalActivities() {
+    try {
+      const raw = localStorage.getItem("ww_local_activities_v2");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  function saveLocalActivities(list) {
+    try {
+      localStorage.setItem("ww_local_activities_v2", JSON.stringify(list));
+    } catch (_) {}
+  }
+
+  async function fetchActivities() {
+    state.activities = loadLocalActivities();
+    if (!sb) return;
+
+    try {
+      const query = sb.from("cviceni").select("*").order("id", { ascending: false });
+      const { data, error } = state.user
+        ? await query.eq("user_id", state.user.id)
+        : await query;
+
+      if (!error && Array.isArray(data)) {
+        const mapped = data.map((row) => ({
+          id: row.id,
+          title: row.nazev || row.title || "Bez názvu",
+          template: row.sablona || row.template || "flashcards",
+          style: row.styl || row.style || "board",
+          updated_at: row.created_at || new Date().toISOString(),
+          items: Array.isArray(row.data)
+            ? row.data
+            : (row.data && Array.isArray(row.data.items) ? row.data.items : [])
+        }));
+        state.activities = mapped;
+        saveLocalActivities(mapped);
+      }
+    } catch (e) {
+      console.warn("Načítání z Supabase selhalo:", e);
+    }
+  }
+
+  async function persistActivity(act) {
+    const cleanItems = act.items.filter(
+      (it) => (it.prompt && it.prompt.trim()) || (it.answer && it.answer.trim())
+    );
+    const normalized = {
+      id: act.id || "act-" + Date.now(),
+      title: (act.title || "").trim() || "Aktivita bez názvu",
+      template: act.template || "flashcards",
+      style: act.style || "board",
+      updated_at: new Date().toISOString(),
+      items: cleanItems.length > 0 ? cleanItems : [{ prompt: "Otázka 1", answer: "Odpověď 1" }]
+    };
+
+    const existingIdx = state.activities.findIndex((x) => String(x.id) === String(normalized.id));
+    if (existingIdx >= 0) state.activities[existingIdx] = normalized;
+    else state.activities.unshift(normalized);
+    saveLocalActivities(state.activities);
+
+    if (sb && state.user) {
+      const payload = {
+        user_id: state.user.id,
+        nazev: normalized.title,
+        sablona: normalized.template,
+        styl: normalized.style,
+        data: { items: normalized.items }
+      };
+
+      const isNumericId = typeof normalized.id === "number" || /^\d+$/.test(String(normalized.id));
+      const res = isNumericId
+        ? await sb.from("cviceni").update(payload).eq("id", normalized.id).select()
+        : await sb.from("cviceni").insert(payload).select();
+
+      if (res.error) {
+        showToast("Uloženo lokálně (Supabase: " + res.error.message + ")");
+      } else {
+        if (res.data && res.data[0] && res.data[0].id) {
+          normalized.id = res.data[0].id;
+          state.activities[0] = normalized;
+          saveLocalActivities(state.activities);
+        }
+        showToast("Aktivita uložena.");
+      }
+    } else {
+      showToast("Uloženo lokálně v prohlížeči.");
+    }
+
+    return normalized;
+  }
+
+  async function removeActivity(id) {
+    state.activities = state.activities.filter((x) => String(x.id) !== String(id));
+    saveLocalActivities(state.activities);
+    if (sb && state.user && (typeof id === "number" || /^\d+$/.test(String(id)))) {
+      await sb.from("cviceni").delete().eq("id", id);
+    }
+    showToast("Aktivita smazána.");
+  }
+
+  // === AUTENTIZACE ===
+  async function initAuth() {
+    if (!sb) return;
+    const { data } = await sb.auth.getSession();
+    state.user = data?.session?.user || null;
+
+    sb.auth.onAuthStateChange(async (_event, session) => {
+      state.user = session?.user || null;
+      renderAuthHeader();
+      await fetchActivities();
+      if (state.view === "auth" && state.user) state.view = "list";
+      render();
+    });
+  }
+
+  async function signInGoogle() {
+    if (!sb) return showToast("Supabase není k dispozici.");
+    const redirectTo = window.location.origin + window.location.pathname;
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo }
+    });
+    if (error) showToast("Chyba Google přihlášení: " + error.message);
+  }
+
+  async function signInEmail(email, password, isRegister) {
+    if (!sb) return showToast("Supabase není k dispozici.");
+    const fn = isRegister
+      ? sb.auth.signUp({ email, password })
+      : sb.auth.signInWithPassword({ email, password });
+    const { data, error } = await fn;
+    if (error) return showToast("Chyba: " + error.message);
+    if (isRegister && !data.session) {
+      showToast("Registrace odeslána — zkontrolujte e-mail.");
+    } else {
+      state.user = data.user;
+      state.view = "list";
+      await fetchActivities();
+      render();
+    }
+  }
+
+  async function signOut() {
+    if (sb) await sb.auth.signOut();
+    state.user = null;
+    state.activities = loadLocalActivities();
+    render();
+  }
+
+  function renderAuthHeader() {
+    const area = document.getElementById("authArea");
+    if (!area) return;
+    if (state.user) {
+      area.innerHTML = `
+        <span class="user-pill">${escapeHtml(state.user.email || "Účet")}</span>
+        <button class="btn btn-outline btn-sm" id="btnLogout">Odhlásit</button>
+      `;
+      document.getElementById("btnLogout").onclick = signOut;
+    } else {
+      area.innerHTML = `<button class="btn btn-outline" id="btnOpenAuth">Přihlásit se</button>`;
+      document.getElementById("btnOpenAuth").onclick = () => {
+        state.view = "auth";
+        render();
+      };
+    }
+  }
+
+  // === MINCE PRO VYHRAJTE NEBO PROHRAJTE KVÍZ ===
+  function getCoinValues(points) {
+    const base = Math.max(3, points);
+    const c1 = Math.max(1, Math.round(base * 0.9));
+    const c2 = Math.max(1, Math.round(base * 0.6));
+    const c3 = Math.max(1, Math.round(base * 0.2));
+    return [...new Set([c1, c2, c3])];
+  }
+
+  // === POMOCNÉ FUNKCE PRO HRY ===
+  function getCurrentActivity() {
+    return state.activities.find((a) => String(a.id) === String(state.selectedId)) || state.activities[0];
+  }
+
+  function prepareQuestionState(act) {
+    const items = act.items || [];
+    const cur = items[state.playIndex] || { prompt: "", answer: "" };
+    state.flipped = false;
+    state.answered = false;
+    state.pickedChoice = null;
+    state.bet = null;
+    state.typedValue = "";
+    const words = (cur.answer || "").trim().split(/\s+/).filter(Boolean);
+    state.scrambledWords = [...words]
+      .sort(() => Math.random() - 0.5)
+      .map((w, idx) => ({ id: idx + "-" + w, text: w, used: false }));
+  }
+
+  function openPreview(id, autoPlay = false) {
+    state.selectedId = id;
+    state.playIndex = 0;
+    state.score = 10;
+    state.view = autoPlay ? "play" : "preview";
+    const act = getCurrentActivity();
+    if (act) prepareQuestionState(act);
+    if (autoPlay) startTimer();
+    else stopTimer();
+    render();
+  }
+
+  function openEditor(existingAct = null) {
+    stopTimer();
+    state.view = "editor";
+    state.activeCell = null;
+    if (existingAct) {
+      state.draft = {
+        id: existingAct.id,
+        title: existingAct.title,
+        instructions: existingAct.instructions || "",
+        showInstructions: Boolean(existingAct.instructions),
+        twoSided: true,
+        template: existingAct.template,
+        style: existingAct.style || "board",
+        items: existingAct.items.map((x) => ({ prompt: x.prompt, answer: x.answer }))
+      };
+      state.aiSessionKey = String(existingAct.id);
+    } else {
+      state.draft = {
+        id: null,
+        title: "",
+        instructions: "",
+        showInstructions: false,
+        twoSided: true,
+        template: "flashcards",
+        style: "board",
+        items: [{ prompt: "", answer: "" }, { prompt: "", answer: "" }]
+      };
+      state.aiSessionKey = "draft-" + Date.now();
+    }
+    if (!state.aiChats[state.aiSessionKey]) {
+      state.aiChats[state.aiSessionKey] = [
+        {
+          role: "assistant",
+          text: "Ahoj! Napiš téma nebo přilož obrázek a já navrhnu otázky a odpovědi, které můžeš rovnou vložit do aktivity."
+        }
+      ];
+    }
+    render();
+  }
+
+  // === AI CHAT (GEMINI) ===
+  async function sendAiMessage(userText) {
+    if ((!userText.trim() && !state.aiAttachedImage) || state.aiLoading) return;
+    const chatLog = state.aiChats[state.aiSessionKey] || [];
+    const displayUserText = state.aiAttachedImage
+      ? `${userText || "Vytvoř cvičení z obrázku"} [Obrázek: ${state.aiAttachedImage.name}]`
+      : userText;
+
+    chatLog.push({ role: "user", text: displayUserText });
+    state.aiChats[state.aiSessionKey] = chatLog;
+    state.aiLoading = true;
+    renderAiModal();
+
+    const parts = [];
+    if (state.aiAttachedImage) {
+      parts.push({
+        inline_data: {
+          mime_type: state.aiAttachedImage.mimeType,
+          data: state.aiAttachedImage.base64
+        }
+      });
+    }
+    parts.push({
+      text: `Jsi asistent pro tvorbu vzdělávacích aktivit (šablona: ${state.draft.template}, název: "${state.draft.title || "Bez názvu"}").
+Odpověz stručně česky a pokud uživatel chce položky/otázky/odpovědi, vrať na konci odpovědi čistý JSON blok ve formátu:
+\`\`\`json
+{"items":[{"prompt":"...","answer":"..."}]}
+\`\`\`
+Zadání uživatele: ${userText || "Vytvoř 5 otázek a odpovědí z přiloženého obrázku."}`
+    });
+
+    try {
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts }] })
+        }
+      );
+      const data = await resp.json();
+      const rawReply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.error?.message || "Bez odpovědi.";
+
+      let parsedItems = null;
+      const jsonMatch = rawReply.match(/```json\s*([\s\S]*?)```/i);
+      if (jsonMatch) {
+        try {
+          const obj = JSON.parse(jsonMatch[1]);
+          if (Array.isArray(obj.items)) {
+            parsedItems = obj.items
+              .filter((x) => x && (x.prompt || x.answer))
+              .map((x) => ({ prompt: String(x.prompt || ""), answer: String(x.answer || "") }));
+          }
+        } catch (_) {}
+      }
+
+      const cleanText = rawReply.replace(/```json[\s\S]*?```/gi, "").trim() || "Připravil jsem návrh položek:";
+      chatLog.push({
+        role: "assistant",
+        text: cleanText,
+        pendingItems: parsedItems && parsedItems.length > 0 ? parsedItems : null
+      });
+    } catch (err) {
+      chatLog.push({ role: "assistant", text: "Chyba volání Gemini API: " + err.message });
+    } finally {
+      state.aiAttachedImage = null;
+      state.aiLoading = false;
+      renderAiModal();
+    }
+  }
+
+  function applyAiItemsToDraft(items) {
+    const hasOnlyEmpty = state.draft.items.every((x) => !x.prompt.trim() && !x.answer.trim());
+    state.draft.items = hasOnlyEmpty ? [...items] : [...state.draft.items, ...items];
+    state.aiModalOpen = false;
+    render();
+    showToast(`Vloženo ${items.length} položek do aktivity.`);
+  }
+
+  function renderAiModal() {
+    const root = document.getElementById("aiModalRoot");
+    if (!state.aiModalOpen) {
+      root.innerHTML = "";
+      return;
+    }
+
+    const messages = state.aiChats[state.aiSessionKey] || [];
+    root.innerHTML = `
+      <div class="ai-modal-backdrop" id="aiBackdrop">
+        <div class="ai-modal">
+          <div class="ai-modal-header">
             <div>
-                <h1>Moje cvičení</h1>
-                <p id="domu-podtitul">Přehled tvých uložených aktivit</p>
+              <strong>AI asistent aktivity</strong>
+              <div class="muted-note" style="margin:0">Chat jen pro tuto aktivitu · neukládá se po obnovení</div>
             </div>
-            <button class="btn btn-primary" onclick="otevriNovyEditor()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                </svg>
-                <span>Nové cvičení</span>
-            </button>
+            <button class="btn btn-outline btn-sm" id="closeAiModal">✕</button>
+          </div>
+
+          <div class="ai-chat-log" id="aiChatLog">
+            ${messages.map((m, i) => `
+              <div class="ai-msg ${m.role}">
+                <div>${escapeHtml(m.text)}</div>
+                ${m.pendingItems ? `
+                  <button class="btn btn-primary btn-sm" style="margin-top:8px" data-apply-ai="${i}">
+                    + Vložit do aktivity (${m.pendingItems.length})
+                  </button>
+                ` : ""}
+              </div>
+            `).join("")}
+            ${state.aiLoading ? `<div class="ai-msg assistant">Gemini přemýšlí…</div>` : ""}
+          </div>
+
+          <div class="ai-modal-footer">
+            ${state.aiAttachedImage ? `
+              <div class="muted-note" style="margin-bottom:6px">
+                Přiložený obrázek: <strong>${escapeHtml(state.aiAttachedImage.name)}</strong>
+              </div>
+            ` : ""}
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <label class="btn btn-outline btn-sm" style="cursor:pointer">
+                📎 Obrázek
+                <input type="file" id="aiImageInput" accept="image/*" style="display:none" />
+              </label>
+              <input class="input-field" id="aiPromptInput" style="flex:1; min-width:180px" placeholder="Napište zprávu AI..." />
+              <button class="btn btn-primary" id="aiSendBtn" ${state.aiLoading ? "disabled" : ""}>Odeslat</button>
+            </div>
+          </div>
         </div>
+      </div>
+    `;
 
-        <div id="seznam-cviceni"></div>
-    </main>
+    document.getElementById("closeAiModal").onclick = () => {
+      state.aiModalOpen = false;
+      renderAiModal();
+    };
+    document.getElementById("aiBackdrop").onclick = (e) => {
+      if (e.target.id === "aiBackdrop") {
+        state.aiModalOpen = false;
+        renderAiModal();
+      }
+    };
+    document.getElementById("aiImageInput").onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = String(reader.result).split(",")[1] || "";
+        state.aiAttachedImage = { base64, mimeType: file.type || "image/png", name: file.name };
+        renderAiModal();
+      };
+      reader.readAsDataURL(file);
+    };
+    const send = () => {
+      const inp = document.getElementById("aiPromptInput");
+      sendAiMessage(inp.value);
+    };
+    document.getElementById("aiSendBtn").onclick = send;
+    document.getElementById("aiPromptInput").onkeydown = (e) => {
+      if (e.key === "Enter") send();
+    };
+    document.querySelectorAll("[data-apply-ai]").forEach((btn) => {
+      btn.onclick = () => {
+        const msg = messages[Number(btn.dataset.applyAi)];
+        if (msg && msg.pendingItems) applyAiItemsToDraft(msg.pendingItems);
+      };
+    });
+  }
 
-    <!-- =====================================================
-         2. EDITOR (Krok 1: Šablony -> Krok 2: Obsah)
-         ===================================================== -->
-    <main class="container" id="view-editor" style="display: none;">
-        <!-- Krokovací lišta -->
-        <div class="stepper">
-            <div class="step-item active" id="step-btn-1" onclick="nastavKrokEditoru(1)">
-                <span class="step-num">1</span>
-                <span>Vybrat šablonu</span>
-            </div>
-            <span class="step-sep">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </span>
-            <div class="step-item" id="step-btn-2" onclick="nastavKrokEditoru(2)">
-                <span class="step-num">2</span>
-                <span>Vložit obsah</span>
-            </div>
-            <span class="step-sep">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </span>
-            <div class="step-item" id="step-btn-3" onclick="ulozitASpustitCviceni()">
-                <span class="step-num">3</span>
-                <span>Uložit a hrát</span>
-            </div>
-        </div>
+  // === VYKRESLOVÁNÍ POHLEDŮ ===
+  function render() {
+    renderAuthHeader();
+    document.getElementById("navMyActivities").classList.toggle("active", state.view === "list");
 
-        <!-- KROK 1: Výběr šablony -->
-        <section id="editor-krok-1">
-            <div class="page-header">
+    const app = document.getElementById("app");
+    if (state.view === "list") {
+      app.innerHTML = renderListView();
+      bindListEvents();
+    } else if (state.view === "preview") {
+      app.innerHTML = renderPreviewView();
+      bindPreviewEvents();
+    } else if (state.view === "play") {
+      app.innerHTML = renderPlayView();
+      bindPlayEvents();
+    } else if (state.view === "editor") {
+      app.innerHTML = renderEditorView();
+      bindEditorEvents();
+    } else if (state.view === "auth") {
+      app.innerHTML = renderAuthView();
+      bindAuthEvents();
+    }
+    renderAiModal();
+  }
+
+  function renderListView() {
+    const query = state.search.trim().toLowerCase();
+    let list = state.activities.filter((a) => {
+      if (!query) return true;
+      return (
+        a.title.toLowerCase().includes(query) ||
+        a.items.some((i) => i.prompt.toLowerCase().includes(query) || i.answer.toLowerCase().includes(query))
+      );
+    });
+
+    if (state.sort === "name") {
+      list = [...list].sort((a, b) => a.title.localeCompare(b.title, "cs"));
+    } else {
+      list = [...list].sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+    }
+
+    const contentHtml = list.length
+      ? `<div class="activities-grid">${list.map((act) => {
+          const tplName = (TEMPLATES.find((t) => t.id === act.template) || TEMPLATES[0]).name;
+          const firstPrompt = act.items[0]?.prompt || act.title;
+          return `
+            <div class="activity-card" data-open-id="${act.id}">
+              <div class="activity-thumb ${act.style === "board" ? "style-board" : ""}">
+                <div class="activity-thumb-q">${escapeHtml(firstPrompt)}</div>
+                <div class="mini-cards">
+                  <span class="mini-card"></span><span class="mini-card"></span>
+                  <span class="mini-card"></span><span class="mini-card"></span>
+                </div>
+              </div>
+              <div class="activity-body">
                 <div>
-                    <h1>Vyber šablonu aktivity</h1>
-                    <p>Šablony lze později při hraní volně kombinovat a přepínat</p>
+                  <div class="activity-title">${escapeHtml(act.title)}</div>
+                  <div class="activity-meta">${escapeHtml(tplName)} · ${act.items.length} položek</div>
                 </div>
+                <button class="card-menu-btn" data-edit-id="${act.id}" title="Upravit">⋮</button>
+              </div>
             </div>
-            <div class="templates-grid" id="sablony-grid"></div>
-        </section>
+          `;
+        }).join("")}</div>`
+      : `<div class="empty-state">
+          <p style="font-size:15px; font-weight:600; margin-bottom:10px">Zatím tu nemáte žádné aktivity.</p>
+          <button class="btn btn-primary" id="emptyCreateBtn">+ Vytvořit první aktivitu</button>
+        </div>`;
 
-        <!-- KROK 2: Vložení obsahu -->
-        <section id="editor-krok-2" style="display: none;">
-            <div class="editor-shell">
-                <div class="editor-top-bar">
-                    <div>
-                        <label class="field-label">Název aktivity</label>
-                        <input type="text" class="title-input" id="ed-nazev" placeholder="Např. Anglická slovíčka – Zvířata">
-                        <input type="text" class="instruction-input" id="ed-instrukce" placeholder="Volitelná instrukce pro hráče (např. Přiřaď správný překlad)">
-                    </div>
+    return `
+      <div class="card-panel">
+        <div class="page-header">
+          <h1 class="page-title">Moje aktivity</h1>
+          <button class="btn btn-primary" id="listCreateBtn">+ Vytvořit novou aktivitu</button>
+        </div>
+        <div class="toolbar">
+          <input class="search-box" id="searchInput" type="search" placeholder="Hledat mé aktivity..." value="${escapeHtml(state.search)}" />
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:13px; color:var(--ww-muted)">Řazení:</span>
+            <select class="sort-select" id="sortSelect">
+              <option value="updated" ${state.sort === "updated" ? "selected" : ""}>Naposledy upravené</option>
+              <option value="name" ${state.sort === "name" ? "selected" : ""}>Jméno (A–Z)</option>
+            </select>
+          </div>
+        </div>
+        ${contentHtml}
+      </div>
+    `;
+  }
 
-                    <div>
-                        <label class="field-label">Výchozí vzhled hry</label>
-                        <div class="theme-switcher">
-                            <button type="button" class="theme-opt active" id="ed-theme-modrobily" onclick="nastavVzhledVEditoru('modrobily')">
-                                Modro-bílý
-                            </button>
-                            <button type="button" class="theme-opt" id="ed-theme-karetni" onclick="nastavVzhledVEditoru('karetni')">
-                                Karetní hra
-                            </button>
-                        </div>
-                    </div>
-                </div>
+  function renderPreviewView() {
+    const act = getCurrentActivity();
+    if (!act) return renderListView();
+    const tpl = TEMPLATES.find((t) => t.id === act.template) || TEMPLATES[0];
 
-                <!-- Plovoucí formátovací lišta -->
-                <div class="editor-toolbar">
-                    <div class="format-group">
-                        <span style="font-size: 12px; font-weight: 600; color: var(--text-muted); margin-right: 4px;">Formát textu:</span>
-                        <button type="button" class="fmt-btn" title="Tučné písmo" onmousedown="event.preventDefault(); formatujText('bold')">B</button>
-                        <button type="button" class="fmt-btn" title="Horní index" onmousedown="event.preventDefault(); formatujText('superscript')">x²</button>
-                        <button type="button" class="fmt-btn" title="Dolní index" onmousedown="event.preventDefault(); formatujText('subscript')">x₂</button>
-                        <button type="button" class="fmt-btn" title="Přidat obrázek do aktivního pole" onmousedown="event.preventDefault(); otevriModalObrazku()">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                                <polyline points="21 15 16 10 5 21"></polyline>
-                            </svg>
-                            <span>Obrázek</span>
-                        </button>
-                    </div>
-
-                    <div class="format-group" id="toolbar-extra-actions"></div>
-                </div>
-
-                <div id="editor-napoveda" class="helper-hint" style="display: none;"></div>
-
-                <!-- Seznam karet položek -->
-                <div class="editor-items-list" id="editor-polozky"></div>
-
-                <div class="editor-footer">
-                    <button type="button" class="btn btn-secondary" onclick="pridejPolozkuEditoru()">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                            <line x1="12" y1="5" x2="12" y2="19"></line>
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                        </svg>
-                        <span>Přidat položku</span>
-                    </button>
-
-                    <div style="display: flex; gap: 10px; align-items: center;">
-                        <span id="editor-save-status" style="font-size: 13px; color: var(--text-muted);"></span>
-                        <button type="button" class="btn btn-primary" onclick="ulozitASpustitCviceni()">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="20 6 9 17 4 12"></polyline>
-                            </svg>
-                            <span>Hotovo a spustit</span>
-                        </button>
-                    </div>
-                </div>
+    return `
+      <div class="resource-layout">
+        <div>
+          <div class="stage-box">
+            <div class="stage-overlay-title">${escapeHtml(act.title)}</div>
+            <div class="stage-overlay-sub">${escapeHtml(tpl.name)} — ${escapeHtml(tpl.desc)}</div>
+            <div class="stage-buttons">
+              <button class="stage-btn" id="btnPreviewOnce">Náhled</button>
+              <button class="stage-btn primary-play" id="btnStartPlay">▶ Hrát</button>
             </div>
-        </section>
-    </main>
+          </div>
+          <div class="resource-info-bar">
+            <div>
+              <strong style="font-size:16px">${escapeHtml(act.title)}</strong>
+              <div class="activity-meta">${act.items.length} položek · Šablona: ${escapeHtml(tpl.name)}</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" id="btnEditActivity">✎ Upravit obsah</button>
+              <button class="btn btn-danger btn-sm" id="btnDeleteActivity">Smazat</button>
+            </div>
+          </div>
+        </div>
 
-    <!-- =====================================================
-         3. PŘEHRÁVAČ CVIČENÍ (Hraní + kombinování šablon)
-         ===================================================== -->
-    <main class="container" id="view-player" style="display: none;">
-        <div class="player-topbar">
-            <button class="btn btn-secondary" onclick="prepniPohled('domu')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                <span>Zpět</span>
+        <div class="side-panel">
+          <div class="side-box">
+            <h3>Přepnout šablonu</h3>
+            <div class="option-list">
+              ${TEMPLATES.map((t) => `
+                <button class="option-choice ${act.template === t.id ? "active" : ""}" data-switch-tpl="${t.id}">
+                  ${escapeHtml(t.name)}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+          <div class="side-box">
+            <h3>Vizuální styl</h3>
+            <div class="option-list">
+              ${STYLES.map((s) => `
+                <button class="option-choice ${(act.style || "board") === s.id ? "active" : ""}" data-switch-style="${s.id}">
+                  ${escapeHtml(s.name)}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPlayView() {
+    const act = getCurrentActivity();
+    if (!act) return renderListView();
+    const items = act.items;
+    const total = items.length;
+    const cur = items[state.playIndex] || { prompt: "", answer: "" };
+    const isBoard = (act.style || "board") === "board";
+
+    let centerContent = "";
+
+    if (act.template === "win_lose_quiz") {
+      const coins = getCoinValues(state.score);
+      const otherAnswers = items.filter((_, i) => i !== state.playIndex).map((x) => x.answer).filter(Boolean);
+      const distractors = [...new Set(otherAnswers)].slice(0, 3);
+      while (distractors.length < 3) distractors.push("Jiná možnost " + (distractors.length + 1));
+      const choices = shuffleDeterministic([cur.answer, ...distractors], state.playIndex);
+
+      centerContent = `
+        <div class="flash-card">
+          <span class="card-badge">Vyhrajte nebo prohrajte kvíz · Sázka: ${state.bet ?? "vyberte minci"}</span>
+          <div class="card-main-text">${escapeHtml(cur.prompt)}</div>
+
+          <div class="coins-table">
+            ${coins.map((val) => `
+              <button type="button" class="coin-btn ${state.bet === val ? "selected" : ""}" data-bet-coin="${val}" ${state.answered ? "disabled" : ""}>
+                ${val}
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="choices-grid">
+            ${choices.map((ch) => {
+              let cls = "choice-tile";
+              if (state.answered) {
+                if (ch === cur.answer) cls += " correct";
+                else if (ch === state.pickedChoice) cls += " wrong";
+              }
+              return `<button type="button" class="${cls}" data-winlose-choice="${escapeHtml(ch)}" ${state.answered ? "disabled" : ""}>${escapeHtml(ch)}</button>`;
+            }).join("")}
+          </div>
+
+          ${state.answered ? `
+            <div style="margin-top:12px; font-weight:800; color:${state.pickedChoice === cur.answer ? "#15803d" : "#b91c1c"}">
+              ${state.pickedChoice === cur.answer
+                ? `Správně! Získáváte dvojnásobek sázky (+${(state.bet || 0) * 2} bodů).`
+                : `Špatně! Ztrácíte sázku (-${state.bet || 0} bodů). Správně: ${escapeHtml(cur.answer)}`}
+            </div>
+          ` : ""}
+        </div>
+      `;
+    } else if (act.template === "flashcards" || act.template === "match") {
+      const showingBack = state.flipped;
+      centerContent = `
+        <div class="flash-card">
+          <span class="card-badge">${showingBack ? "Odpověď" : "Otázka"}</span>
+          <div class="card-main-text">${escapeHtml(showingBack ? cur.answer : cur.prompt)}</div>
+        </div>
+        ${isBoard ? `
+          <div class="board-verdicts">
+            <button type="button" class="verdict-token ok" id="btnMarkCorrect" title="Správně">✓</button>
+            <button type="button" class="verdict-token no" id="btnMarkWrong" title="Špatně">✕</button>
+          </div>
+        ` : ""}
+      `;
+    } else if (act.template === "quiz") {
+      const otherAnswers = items.filter((_, i) => i !== state.playIndex).map((x) => x.answer).filter(Boolean);
+      const distractors = [...new Set(otherAnswers)].slice(0, 3);
+      while (distractors.length < 3) distractors.push("Jiná možnost " + (distractors.length + 1));
+      const choices = shuffleDeterministic([cur.answer, ...distractors], state.playIndex);
+
+      centerContent = `
+        <div class="flash-card">
+          <span class="card-badge">Kvíz</span>
+          <div class="card-main-text">${escapeHtml(cur.prompt)}</div>
+          <div class="choices-grid">
+            ${choices.map((ch) => {
+              let cls = "choice-tile";
+              if (state.answered) {
+                if (ch === cur.answer) cls += " correct";
+                else if (ch === state.pickedChoice) cls += " wrong";
+              }
+              return `<button type="button" class="${cls}" data-quiz-choice="${escapeHtml(ch)}">${escapeHtml(ch)}</button>`;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    } else if (act.template === "type") {
+      centerContent = `
+        <div class="flash-card">
+          <span class="card-badge">Napište odpověď</span>
+          <div class="card-main-text">${escapeHtml(cur.prompt)}</div>
+          <input class="type-input" id="answerInput" type="text" placeholder="Zadejte odpověď..." value="${escapeHtml(state.typedValue)}" />
+          <button type="button" class="btn btn-primary" style="margin-top:10px" id="btnCheckTyped">Ověřit</button>
+          ${state.answered ? `
+            <div style="margin-top:10px; font-weight:700; color:#0f172a">
+              Správná odpověď: ${escapeHtml(cur.answer)}
+            </div>
+          ` : ""}
+        </div>
+      `;
+    } else {
+      centerContent = `
+        <div class="flash-card">
+          <span class="card-badge">Přeházená slova</span>
+          <div class="card-main-text" style="font-size:20px">${escapeHtml(cur.prompt)}</div>
+          <div style="margin-top:12px; padding:8px 12px; background:#e2e8f0; border-radius:6px; width:100%; font-weight:700;">
+            ${escapeHtml(state.typedValue || "Klikněte na slova níže...")}
+          </div>
+          <div class="choices-grid">
+            ${state.scrambledWords.map((w) => `
+              <button type="button" class="choice-tile" data-word-id="${w.id}" ${w.used ? "disabled style='opacity:0.4'" : ""}>
+                ${escapeHtml(w.text)}
+              </button>
+            `).join("")}
+          </div>
+          <div style="margin-top:10px; display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" id="btnResetWords">Vymazat</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnCheckWords">Ověřit</button>
+          </div>
+          ${state.answered ? `<div style="margin-top:10px; font-weight:700">Cíl: ${escapeHtml(cur.answer)}</div>` : ""}
+        </div>
+      `;
+    }
+
+    return `
+      <div class="game-arena ${isBoard ? "theme-board" : ""}">
+        <div class="game-hud">
+          <span id="hudTimer">${formatTime(state.elapsedSec)}</span>
+          <div class="nav-arrows">
+            <button type="button" class="arrow-btn" id="btnPrevQ">◀</button>
+            <span>${state.playIndex + 1} z ${total}</span>
+            <button type="button" class="arrow-btn" id="btnNextQ">▶</button>
+          </div>
+          <span>Body: ${state.score}</span>
+        </div>
+
+        <div class="game-center">${centerContent}</div>
+
+        <div class="game-bottom">
+          <button type="button" class="btn btn-outline btn-sm" id="btnBackToPreview">← Zpět na přehled</button>
+          ${(act.template === "flashcards" || act.template === "match")
+            ? `<button type="button" class="flip-btn" id="btnFlipCard">Otočit</button>`
+            : `<span></span>`}
+          <button type="button" class="btn btn-primary btn-sm" id="btnNextQuestionBottom">Další →</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderEditorView() {
+    const d = state.draft;
+    const tpl = TEMPLATES.find((t) => t.id === d.template) || TEMPLATES[0];
+    const leftLabel = d.template === "flashcards" ? "Přední strana" : "Otázka / zadání";
+    const rightLabel = d.template === "flashcards" ? "Zadní strana" : "Odpověď / řešení";
+
+    const rowsHtml = d.items.map((item, idx) => {
+      const pActive = state.activeCell && state.activeCell.row === idx && state.activeCell.side === "prompt";
+      const aActive = state.activeCell && state.activeCell.row === idx && state.activeCell.side === "answer";
+
+      const fmtBar = (side) => `
+        <div class="ed-fmt-bar" data-fmt-side="${side}" data-fmt-row="${idx}">
+          <button type="button" data-fmt="bold"><b>B</b></button>
+          <button type="button" data-fmt="sup">x<sup>2</sup></button>
+          <button type="button" data-fmt="sub">x<sub>2</sub></button>
+          <button type="button" data-fmt="omega">Ω</button>
+        </div>
+      `;
+
+      return `
+        <div class="ed-row">
+          <div class="ed-row-num">${idx + 1}.</div>
+          <div class="ed-cell-wrap">
+            ${pActive ? fmtBar("prompt") : ""}
+            <input class="ed-cell-input" data-row-prompt="${idx}" placeholder="${escapeHtml(leftLabel)}" value="${escapeHtml(item.prompt)}" />
+            <button type="button" class="ed-symbol-btn" data-insert-omega="${idx}:prompt">Ω</button>
+          </div>
+          ${d.twoSided ? `
+            <div class="ed-cell-wrap">
+              ${aActive ? fmtBar("answer") : ""}
+              <input class="ed-cell-input" data-row-answer="${idx}" placeholder="${escapeHtml(rightLabel)}" value="${escapeHtml(item.answer)}" />
+              <button type="button" class="ed-symbol-btn" data-insert-omega="${idx}:answer">Ω</button>
+            </div>
+          ` : ""}
+          <div class="ed-row-actions">
+            <button type="button" class="ed-icon-btn" data-move-up="${idx}" title="Nahoru">↑</button>
+            <button type="button" class="ed-icon-btn" data-move-down="${idx}" title="Dolů">↓</button>
+            <button type="button" class="ed-icon-btn" data-remove-row="${idx}" title="Smazat" ${d.items.length <= 1 ? "disabled" : ""}>🗑</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <div class="card-panel">
+        <div class="ed-topbar">
+          <div class="ed-steps">
+            <button type="button" class="ed-link-btn" id="edStepTemplate">Vybrat šablonu</button>
+            <span>&gt;</span>
+            <span class="current">Vložit obsah</span>
+            <span>&gt;</span>
+            <button type="button" class="ed-link-btn" id="edStepPlay">Hrát</button>
+          </div>
+          <div class="ed-right-meta">
+            <button type="button" class="btn btn-ai btn-sm" id="btnOpenAi">✨ Vygenerovat pomocí AI</button>
+            <span class="ed-autosave">AUTOMATICKÉ UKLÁDÁNÍ</span>
+            <div class="ed-tpl-badge">${escapeHtml(tpl.name)}</div>
+          </div>
+        </div>
+
+        <label class="label" for="edTitle">Název aktivity</label>
+        <input class="ed-title-input" id="edTitle" placeholder="Bez názvu" value="${escapeHtml(d.title)}" />
+
+        <div class="ed-sub-controls">
+          <div>
+            <button type="button" class="ed-link-btn" id="edToggleInstructions">
+              ${d.showInstructions ? "− Skrýt instrukce" : "+ Instrukce"}
             </button>
+            ${d.showInstructions ? `
+              <input class="input-field" id="edInstructions" style="margin-top:8px; min-width:290px" placeholder="Instrukce pro hráče..." value="${escapeHtml(d.instructions || "")}" />
+            ` : ""}
+          </div>
 
-            <!-- Přepínání kompatibilních šablon -->
-            <div class="mode-pills" id="player-mode-pills"></div>
-
-            <!-- Přepínač 2 vzhledů -->
-            <div class="theme-switcher">
-                <button type="button" class="theme-opt active" id="pl-theme-modrobily" onclick="nastavVzhledVeHre('modrobily')">
-                    Modro-bílý
-                </button>
-                <button type="button" class="theme-opt" id="pl-theme-karetni" onclick="nastavVzhledVeHre('karetni')">
-                    Karetní hra
-                </button>
+          <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+            <div class="ed-sides-toggle">
+              <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                <input type="radio" name="edSides" value="two" ${d.twoSided ? "checked" : ""} /> Oboustranné
+              </label>
+              <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                <input type="radio" name="edSides" value="one" ${!d.twoSided ? "checked" : ""} /> Jednostranné
+              </label>
             </div>
+            <select class="sort-select" id="edStyle">
+              ${STYLES.map((s) => `<option value="${s.id}" ${d.style === s.id ? "selected" : ""}>Styl: ${escapeHtml(s.name)}</option>`).join("")}
+            </select>
+          </div>
         </div>
 
-        <div class="game-stage" id="game-stage"></div>
-    </main>
-
-    <!-- =====================================================
-         4. ZÁLOŽKA ÚČET (Přihlášení / Registrace / Moje cvičení)
-         ===================================================== -->
-    <main class="container" id="view-ucet" style="display: none;">
-        <!-- Nepřihlášený formulář -->
-        <div id="ucet- neprihlasen">
-            <div class="auth-card">
-                <div class="auth-tabs">
-                    <button class="auth-tab active" id="tab-login" onclick="prepniAuthTab('login')">Přihlášení</button>
-                    <button class="auth-tab" id="tab-register" onclick="prepniAuthTab('register')">Registrace</button>
-                </div>
-
-                <div class="form-group">
-                    <label class="field-label">E-mail</label>
-                    <input type="email" class="text-input" id="auth-email" placeholder="tvuj@email.cz">
-                </div>
-
-                <div class="form-group">
-                    <label class="field-label">Heslo</label>
-                    <input type="password" class="text-input" id="auth-password" placeholder="Minimálně 6 znaků">
-                </div>
-
-                <button class="btn btn-primary" style="width: 100%;" id="auth-submit-btn" onclick="odeslatAuth()">
-                    Přihlásit se
-                </button>
-
-                <div class="divider-line">nebo</div>
-
-                <button class="btn btn-secondary" style="width: 100%;" onclick="prihlasitGooglem()">
-                    <svg width="18" height="18" viewBox="0 0 24 24">
-                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
-                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
-                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
-                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
-                    </svg>
-                    <span>Pokračovat přes Google</span>
-                </button>
-
-                <div class="status-msg" id="auth-status"></div>
-            </div>
+        <div class="ed-cols-header">
+          <span></span>
+          <span>${escapeHtml(leftLabel)}</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span>${d.twoSided ? escapeHtml(rightLabel) : ""}</span>
+            ${d.twoSided ? `<button type="button" class="btn btn-outline btn-sm" id="edSwapCols">Zaměnit sloupce</button>` : ""}
+          </div>
+          <span></span>
         </div>
 
-        <!-- Přihlášený profil + přehled cvičení -->
-        <div id="ucet-prihlasen" style="display: none;">
-            <div class="page-header">
-                <div>
-                    <h1>Můj účet</h1>
-                    <p id="profil-email-text">Přihlášený uživatel</p>
-                </div>
-                <button class="btn btn-secondary" onclick="odhlasitSe()">Odhlásit se</button>
-            </div>
+        <div id="editorRows">${rowsHtml}</div>
 
-            <div id="ucet-seznam-cviceni"></div>
+        <div class="ed-footer">
+          <div>
+            <button type="button" class="ed-link-btn" id="btnAddRow">+ Přidat položku</button>
+            <div class="muted-note">min 1 · max 100</div>
+          </div>
+          <button type="button" class="btn-done" id="btnSaveEditor">Hotovo</button>
         </div>
-    </main>
+      </div>
+    `;
+  }
 
-    <!-- MODÁLNÍ OKNO PRO VLOŽENÍ OBRÁZKU -->
-    <div class="modal-backdrop" id="img-modal">
-        <div class="modal-box">
-            <h3>Přidat obrázek</h3>
-            <p>Nahraj obrázek z počítače nebo vlož jeho odkaz z internetu.</p>
-
-            <div class="form-group">
-                <label class="field-label">Nahrát soubor (JPG, PNG, WebP)</label>
-                <input type="file" accept="image/*" id="img-file-input" class="text-input">
-            </div>
-
-            <div class="form-group">
-                <label class="field-label">Nebo odkaz (URL)</label>
-                <input type="url" id="img-url-input" class="text-input" placeholder="https://...">
-            </div>
-
-            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
-                <button type="button" class="btn btn-secondary" onclick="zavriModalObrazku()">Zrušit</button>
-                <button type="button" class="btn btn-primary" onclick="potvrdObrazek()">Vložit obrázek</button>
-            </div>
+  function renderAuthView() {
+    return `
+      <div class="card-panel auth-box">
+        <h2 class="page-title" style="margin-bottom:14px">Přihlášení do účtu</h2>
+        <button class="btn btn-outline" style="width:100%; justify-content:center; margin-bottom:14px" id="btnGoogleLogin">
+          Pokračovat přes Google
+        </button>
+        <div style="border-top:1px solid var(--ww-border); padding-top:14px;">
+          <label class="label" for="authEmail">E-mail</label>
+          <input class="input-field" id="authEmail" type="email" style="margin-bottom:10px" />
+          <label class="label" for="authPassword">Heslo</label>
+          <input class="input-field" id="authPassword" type="password" style="margin-bottom:14px" />
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary" style="flex:1; justify-content:center" id="btnEmailSignIn">Přihlásit</button>
+            <button class="btn btn-outline" style="flex:1; justify-content:center" id="btnEmailSignUp">Registrovat</button>
+          </div>
         </div>
-    </div>
+      </div>
+    `;
+  }
 
-    <script>
-        // =========================================================
-        // 1. SUPABASE INICIALIZACE
-        // =========================================================
-        const SUPABASE_URL = 'https://sqrvpxkjyuqhdwiroppi.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_j69cpS25Oo8-0-QNRS2ZVg_FJd-1NpT';
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  // === UDÁLOSTI ===
+  function bindListEvents() {
+    document.getElementById("listCreateBtn").onclick = () => openEditor(null);
+    const emptyBtn = document.getElementById("emptyCreateBtn");
+    if (emptyBtn) emptyBtn.onclick = () => openEditor(null);
+    document.getElementById("searchInput").oninput = (e) => { state.search = e.target.value; render(); };
+    document.getElementById("sortSelect").onchange = (e) => { state.sort = e.target.value; render(); };
+    document.querySelectorAll("[data-open-id]").forEach((card) => {
+      card.onclick = (ev) => {
+        if (ev.target.closest("[data-edit-id]")) return;
+        openPreview(card.dataset.openId, false);
+      };
+    });
+    document.querySelectorAll("[data-edit-id]").forEach((btn) => {
+      btn.onclick = (ev) => {
+        ev.stopPropagation();
+        const found = state.activities.find((x) => String(x.id) === String(btn.dataset.editId));
+        if (found) openEditor(found);
+      };
+    });
+  }
 
-        let aktualniUzivatel = null;
-        let authRezim = 'login';
-        let mojeCviceni = [];
+  function bindPreviewEvents() {
+    const act = getCurrentActivity();
+    if (!act) return;
+    document.getElementById("btnStartPlay").onclick = () => openPreview(act.id, true);
+    document.getElementById("btnPreviewOnce").onclick = () => openPreview(act.id, true);
+    document.getElementById("btnEditActivity").onclick = () => openEditor(act);
+    document.getElementById("btnDeleteActivity").onclick = async () => {
+      await removeActivity(act.id);
+      state.view = "list";
+      render();
+    };
+    document.querySelectorAll("[data-switch-tpl]").forEach((btn) => {
+      btn.onclick = async () => {
+        act.template = btn.dataset.switchTpl;
+        await persistActivity(act);
+        render();
+      };
+    });
+    document.querySelectorAll("[data-switch-style]").forEach((btn) => {
+      btn.onclick = async () => {
+        act.style = btn.dataset.switchStyle;
+        await persistActivity(act);
+        render();
+      };
+    });
+  }
 
-        // =========================================================
-        // 2. DEFINICE 6 ŠABLON PODLE WORDWALL OBRÁZKŮ
-        // =========================================================
-        const SABLONY = [
-            {
-                id: 'spojte',
-                nazev: 'Spojte odpovídající',
-                popis: 'Táhněte a pusťte každé klíčové slovo vedle jeho definice.',
-                skupina: 'pary',
-                kompatibilni: ['spojte', 'flash', 'napiste', 'dvojice'],
-                svg: `<svg width="42" height="42" viewBox="0 0 42 42" fill="none">
-                    <rect x="6" y="10" width="11" height="24" rx="2.5" fill="#fff" stroke="#93c5fd" stroke-width="1.5"/>
-                    <rect x="8.5" y="13" width="6" height="5" rx="1" stroke="#ef4444" stroke-dasharray="2 1.5" stroke-width="1.3"/>
-                    <rect x="8.5" y="20" width="6" height="5" rx="1" fill="#3b82f6"/>
-                    <rect x="8.5" y="27" width="6" height="5" rx="1" fill="#3b82f6"/>
-                    <rect x="21" y="10" width="15" height="24" rx="2.5" fill="#fff" stroke="#93c5fd" stroke-width="1.5"/>
-                    <rect x="23" y="13" width="5" height="5" rx="1" fill="#ef4444"/>
-                    <line x1="30" y1="15.5" x2="34" y2="15.5" stroke="#fecaca" stroke-width="2" stroke-linecap="round"/>
-                    <rect x="23" y="20" width="5" height="5" rx="1" stroke="#60a5fa" stroke-dasharray="2 1.5" stroke-width="1.2"/>
-                    <line x1="30" y1="22.5" x2="34" y2="22.5" stroke="#bfdbfe" stroke-width="2" stroke-linecap="round"/>
-                    <path d="M11.5 12C14 6 21 6 24 11" stroke="#ef4444" stroke-width="1.6" stroke-linecap="round"/>
-                </svg>`
-            },
-            {
-                id: 'flash',
-                nazev: 'Flash karty',
-                popis: 'Otestujte se pomocí karet se zadáním na přední straně a odpovědí na zadní straně.',
-                skupina: 'pary',
-                kompatibilni: ['flash', 'spojte', 'napiste', 'dvojice'],
-                svg: `<svg width="42" height="42" viewBox="0 0 42 42" fill="none">
-                    <rect x="9" y="11" width="22" height="15" rx="3" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
-                    <rect x="11" y="14" width="23" height="16" rx="3" fill="#fff" stroke="#60a5fa" stroke-width="1.6"/>
-                    <line x1="15" y1="19" x2="25" y2="19" stroke="#93c5fd" stroke-width="2.2" stroke-linecap="round"/>
-                    <line x1="15" y1="23" x2="22" y2="23" stroke="#bfdbfe" stroke-width="2.2" stroke-linecap="round"/>
-                    <circle cx="29" cy="21" r="2.2" fill="#3b82f6"/>
-                </svg>`
-            },
-            {
-                id: 'napiste',
-                nazev: 'Napište odpověď',
-                popis: 'Napište správnou odpověď ke každému zadání nebo ke každé otázce.',
-                skupina: 'pary',
-                kompatibilni: ['napiste', 'flash', 'spojte', 'dvojice'],
-                svg: `<svg width="42" height="42" viewBox="0 0 42 42" fill="none">
-                    <line x1="12" y1="13" x2="26" y2="13" stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round"/>
-                    <line x1="15" y1="17" x2="29" y2="17" stroke="#93c5fd" stroke-width="2.4" stroke-linecap="round"/>
-                    <rect x="10" y="23" width="22" height="9" rx="2.5" fill="#fff" stroke="#60a5fa" stroke-width="1.5"/>
-                    <line x1="21" y1="25.5" x2="21" y2="29.5" stroke="#ef4444" stroke-width="1.8" stroke-linecap="round"/>
-                </svg>`
-            },
-            {
-                id: 'zamichani',
-                nazev: 'Zrušit zamíchání',
-                popis: 'Přetáhnout a pustit slova pro změnu uspořádání každé věty do správného pořadí.',
-                skupina: 'vety',
-                kompatibilni: ['zamichani'],
-                svg: `<svg width="42" height="42" viewBox="0 0 42 42" fill="none">
-                    <rect x="6" y="21" width="10" height="7" rx="1.8" fill="#ef4444"/>
-                    <rect x="18" y="21" width="6" height="7" rx="1.8" fill="#3b82f6"/>
-                    <rect x="27" y="21" width="10" height="7" rx="1.8" fill="#3b82f6"/>
-                    <path d="M11 19C14 12 22 12 25 18" stroke="#ef4444" stroke-width="1.6" stroke-linecap="round"/>
-                </svg>`
-            },
-            {
-                id: 'dokoncete',
-                nazev: 'Dokončete větu',
-                popis: 'Aktivita s doplňováním textu, při které přetahujete slova na prázdná místa v textu.',
-                skupina: 'doplnovacka',
-                kompatibilni: ['dokoncete'],
-                svg: `<svg width="42" height="42" viewBox="0 0 42 42" fill="none">
-                    <rect x="8" y="8" width="26" height="26" rx="3" fill="#fff" stroke="#93c5fd" stroke-width="1.5"/>
-                    <rect x="11" y="11" width="9" height="5" rx="1.2" fill="#3b82f6"/>
-                    <rect x="22" y="11" width="9" height="5" rx="1.2" fill="#ef4444"/>
-                    <rect x="12" y="23" width="10" height="6" rx="1.2" stroke="#60a5fa" stroke-dasharray="2 1.5" stroke-width="1.3"/>
-                    <path d="M11 14C7 17 7 23 11 26" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round"/>
-                </svg>`
-            },
-            {
-                id: 'dvojice',
-                nazev: 'Shodné dvojice',
-                popis: 'Klepněte na dvojici odpovídajících dlaždic a spojte je dohromady.',
-                skupina: 'pary',
-                kompatibilni: ['dvojice', 'spojte', 'flash', 'napiste'],
-                svg: `<svg width="42" height="42" viewBox="0 0 42 42" fill="none">
-                    <rect x="9" y="10" width="10" height="10" rx="2" fill="#3b82f6"/>
-                    <rect x="23" y="10" width="10" height="10" rx="2" fill="#93c5fd"/>
-                    <rect x="9" y="22" width="10" height="10" rx="2" fill="#93c5fd"/>
-                    <rect x="23" y="22" width="10" height="10" rx="2" fill="#3b82f6"/>
-                </svg>`
-            }
-        ];
+  function bindPlayEvents() {
+    const act = getCurrentActivity();
+    if (!act) return;
+    const total = act.items.length;
 
-        // =========================================================
-        // 3. STAV EDITORU
-        // =========================================================
-        let edSablonaId = 'spojte';
-        let edVzhled = 'modrobily';
-        let edPolozky = [];
-        let aktivniFocus = { index: 0, pole: 'a' };
-        let modalTarget = { index: 0, pole: 'a' };
+    const goStep = (delta) => {
+      state.playIndex = (state.playIndex + delta + total) % total;
+      prepareQuestionState(act);
+      render();
+    };
 
-        function otevriNovyEditor() {
-            edSablonaId = 'spojte';
-            edVzhled = 'modrobily';
-            document.getElementById('ed-nazev').value = '';
-            document.getElementById('ed-instrukce').value = '';
-            document.getElementById('editor-save-status').textContent = '';
-            nastavVzhledVEditoru('modrobily');
-            vykresliVyberSablon();
-            nastavKrokEditoru(1);
-            prepniPohled('editor');
+    document.getElementById("btnPrevQ").onclick = () => goStep(-1);
+    document.getElementById("btnNextQ").onclick = () => goStep(1);
+    document.getElementById("btnNextQuestionBottom").onclick = () => goStep(1);
+    document.getElementById("btnBackToPreview").onclick = () => {
+      stopTimer();
+      state.view = "preview";
+      render();
+    };
+
+    const flipBtn = document.getElementById("btnFlipCard");
+    if (flipBtn) flipBtn.onclick = () => { state.flipped = !state.flipped; render(); };
+
+    const okBtn = document.getElementById("btnMarkCorrect");
+    const noBtn = document.getElementById("btnMarkWrong");
+    if (okBtn) okBtn.onclick = () => { state.score += 1; goStep(1); };
+    if (noBtn) noBtn.onclick = () => goStep(1);
+
+    document.querySelectorAll("[data-bet-coin]").forEach((btn) => {
+      btn.onclick = () => {
+        if (state.answered) return;
+        state.bet = Number(btn.dataset.betCoin);
+        render();
+      };
+    });
+
+    document.querySelectorAll("[data-winlose-choice]").forEach((btn) => {
+      btn.onclick = () => {
+        if (state.answered) return;
+        const coins = getCoinValues(state.score);
+        if (state.bet === null) state.bet = coins[coins.length - 1] || 1;
+        state.answered = true;
+        state.pickedChoice = btn.dataset.winloseChoice;
+        const correctAns = act.items[state.playIndex].answer;
+        if (state.pickedChoice === correctAns) {
+          state.score += state.bet * 2; // dvojnásobek sázky
+        } else {
+          state.score = Math.max(0, state.score - state.bet);
         }
+        render();
+      };
+    });
 
-        function vykresliVyberSablon() {
-            const grid = document.getElementById('sablony-grid');
-            grid.innerHTML = '';
-            SABLONY.forEach(s => {
-                const div = document.createElement('div');
-                div.className = 'template-card' + (s.id === edSablonaId ? ' selected' : '');
-                div.innerHTML = `
-                    <div class="template-thumb">${s.svg}</div>
-                    <div class="template-info">
-                        <h3>${s.nazev}</h3>
-                        <p>${s.popis}</p>
-                    </div>
-                `;
-                div.onclick = () => {
-                    edSablonaId = s.id;
-                    inicializujPolozkyProSablonu(s);
-                    nastavKrokEditoru(2);
-                };
-                grid.appendChild(div);
-            });
+    document.querySelectorAll("[data-quiz-choice]").forEach((btn) => {
+      btn.onclick = () => {
+        if (state.answered) return;
+        state.answered = true;
+        state.pickedChoice = btn.dataset.quizChoice;
+        if (state.pickedChoice === act.items[state.playIndex].answer) state.score += 1;
+        render();
+      };
+    });
+
+    const checkBtn = document.getElementById("btnCheckTyped");
+    const ansInput = document.getElementById("answerInput");
+    if (checkBtn && ansInput) {
+      checkBtn.onclick = () => {
+        state.typedValue = ansInput.value;
+        state.answered = true;
+        if (ansInput.value.trim().toLowerCase() === act.items[state.playIndex].answer.trim().toLowerCase()) {
+          state.score += 1;
         }
+        render();
+      };
+    }
 
-        function inicializujPolozkyProSablonu(sablona) {
-            if (sablona.skupina === 'pary') {
-                edPolozky = [
-                    { aHtml: '', aImg: '', bHtml: '', bImg: '' },
-                    { aHtml: '', aImg: '', bHtml: '', bImg: '' },
-                    { aHtml: '', aImg: '', bHtml: '', bImg: '' }
-                ];
-            } else {
-                edPolozky = [
-                    { textHtml: '' },
-                    { textHtml: '' },
-                    { textHtml: '' }
-                ];
-            }
-            vykresliEditorPolozky();
+    document.querySelectorAll("[data-word-id]").forEach((btn) => {
+      btn.onclick = () => {
+        const w = state.scrambledWords.find((x) => x.id === btn.dataset.wordId);
+        if (!w || w.used) return;
+        w.used = true;
+        state.typedValue = (state.typedValue ? state.typedValue + " " : "") + w.text;
+        render();
+      };
+    });
+
+    const resetWordsBtn = document.getElementById("btnResetWords");
+    if (resetWordsBtn) {
+      resetWordsBtn.onclick = () => {
+        state.typedValue = "";
+        state.answered = false;
+        state.scrambledWords.forEach((w) => { w.used = false; });
+        render();
+      };
+    }
+
+    const checkWordsBtn = document.getElementById("btnCheckWords");
+    if (checkWordsBtn) {
+      checkWordsBtn.onclick = () => {
+        state.answered = true;
+        if (state.typedValue.trim().toLowerCase() === act.items[state.playIndex].answer.trim().toLowerCase()) {
+          state.score += 1;
         }
-
-        function nastavKrokEditoru(krok) {
-            document.getElementById('step-btn-1').classList.toggle('active', krok === 1);
-            document.getElementById('step-btn-2').classList.toggle('active', krok === 2);
-            document.getElementById('editor-krok-1').style.display = krok === 1 ? 'block' : 'none';
-            document.getElementById('editor-krok-2').style.display = krok === 2 ? 'block' : 'none';
-            if (krok === 1) vykresliVyberSablon();
-            if (krok === 2 && edPolozky.length === 0) {
-                const sab = SABLONY.find(x => x.id === edSablonaId) || SABLONY[0];
-                inicializujPolozkyProSablonu(sab);
-            }
-        }
-
-        function nastavVzhledVEditoru(vzhled) {
-            edVzhled = vzhled;
-            document.getElementById('ed-theme-modrobily').classList.toggle('active', vzhled === 'modrobily');
-            document.getElementById('ed-theme-karetni').classList.toggle('active', vzhled === 'karetni');
-        }
-
-        function formatujText(cmd) {
-            document.execCommand(cmd, false, null);
-        }
-
-        function vykresliEditorPolozky() {
-            const sab = SABLONY.find(x => x.id === edSablonaId) || SABLONY[0];
-            const list = document.getElementById('editor-polozky');
-            const napoveda = document.getElementById('editor-napoveda');
-            const extraToolbar = document.getElementById('toolbar-extra-actions');
-
-            list.innerHTML = '';
-            extraToolbar.innerHTML = '';
-
-            if (sab.skupina === 'pary') {
-                napoveda.style.display = 'none';
-                extraToolbar.innerHTML = `
-                    <button type="button" class="fmt-btn" onclick="zamenitSloupce()">Zaměnit sloupce</button>
-                `;
-
-                const labelA = sab.id === 'napiste' ? 'Otázka / Zadání' : 'Klíčové slovo / Pojem';
-                const labelB = sab.id === 'napiste' ? 'Správná odpověď' : 'Definice / Překlad';
-
-                edPolozky.forEach((item, idx) => {
-                    const card = document.createElement('div');
-                    card.className = 'editor-item-card';
-                    card.innerHTML = `
-                        <div class="item-header">
-                            <span class="item-number">Položka ${idx + 1}</span>
-                            <div class="item-controls">
-                                <button type="button" class="btn-ghost" title="Nahoru" onclick="posunPolozku(${idx}, -1)">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"></polyline></svg>
-                                </button>
-                                <button type="button" class="btn-ghost" title="Dolů" onclick="posunPolozku(${idx}, 1)">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                                </button>
-                                <button type="button" class="btn-danger-ghost" title="Smazat" onclick="smazPolozku(${idx})">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14H6L5 6"></path></svg>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="item-fields-two">
-                            <div class="rich-box-wrap">
-                                <div class="rich-box-top">
-                                    <span>${labelA}</span>
-                                    <button type="button" class="btn-ghost" style="padding:2px 6px; font-size:11px;" onclick="otevriModalObrazku(${idx}, 'a')">+ Obrázek</button>
-                                </div>
-                                <div class="rich-editable" contenteditable="true"
-                                    data-placeholder="Napiš text..."
-                                    onfocus="aktivniFocus={index:${idx}, pole:'a'}"
-                                    oninput="edPolozky[${idx}].aHtml = this.innerHTML">${item.aHtml}</div>
-                                ${item.aImg ? `
-                                    <div class="img-preview-box">
-                                        <img src="${item.aImg}" alt="">
-                                        <button type="button" class="btn-danger-ghost" onclick="odeberObrazek(${idx}, 'a')">Odebrat</button>
-                                    </div>
-                                ` : ''}
-                            </div>
-
-                            <div class="rich-box-wrap">
-                                <div class="rich-box-top">
-                                    <span>${labelB}</span>
-                                    <button type="button" class="btn-ghost" style="padding:2px 6px; font-size:11px;" onclick="otevriModalObrazku(${idx}, 'b')">+ Obrázek</button>
-                                </div>
-                                <div class="rich-editable" contenteditable="true"
-                                    data-placeholder="Napiš odpověď nebo definici..."
-                                    onfocus="aktivniFocus={index:${idx}, pole:'b'}"
-                                    oninput="edPolozky[${idx}].bHtml = this.innerHTML">${item.bHtml}</div>
-                                ${item.bImg ? `
-                                    <div class="img-preview-box">
-                                        <img src="${item.bImg}" alt="">
-                                        <button type="button" class="btn-danger-ghost" onclick="odeberObrazek(${idx}, 'b')">Odebrat</button>
-                                    </div>
-                                ` : ''}
-                            </div>
-                        </div>
-                    `;
-                    list.appendChild(card);
-                });
-            } else if (sab.skupina === 'vety') {
-                napoveda.style.display = 'block';
-                napoveda.textContent = 'Napiš celou větu. Při spuštění hry se automaticky rozdělí na jednotlivá slova a zamíchá.';
-
-                edPolozky.forEach((item, idx) => {
-                    const card = document.createElement('div');
-                    card.className = 'editor-item-card';
-                    card.innerHTML = `
-                        <div class="item-header">
-                            <span class="item-number">Věta ${idx + 1}</span>
-                            <button type="button" class="btn-danger-ghost" onclick="smazPolozku(${idx})">Smazat</button>
-                        </div>
-                        <div class="rich-box-wrap">
-                            <div class="rich-editable" contenteditable="true"
-                                data-placeholder="Např. Dnes odpoledne půjdeme do parku."
-                                oninput="edPolozky[${idx}].textHtml = this.innerHTML">${item.textHtml}</div>
-                        </div>
-                    `;
-                    list.appendChild(card);
-                });
-            } else if (sab.skupina === 'doplnovacka') {
-                napoveda.style.display = 'block';
-                napoveda.innerHTML = 'Slova, která se mají doplňovat, napiš do hranatých závorek. Příklad: <strong>Hlavní město České republiky je [Praha] a protéká jím řeka [Vltava].</strong>';
-
-                edPolozky.forEach((item, idx) => {
-                    const card = document.createElement('div');
-                    card.className = 'editor-item-card';
-                    card.innerHTML = `
-                        <div class="item-header">
-                            <span class="item-number">Úsek textu ${idx + 1}</span>
-                            <button type="button" class="btn-danger-ghost" onclick="smazPolozku(${idx})">Smazat</button>
-                        </div>
-                        <div class="rich-box-wrap">
-                            <div class="rich-editable" contenteditable="true"
-                                data-placeholder="Např. Slunce vychází na [východě]."
-                                oninput="edPolozky[${idx}].textHtml = this.innerHTML">${item.textHtml}</div>
-                        </div>
-                    `;
-                    list.appendChild(card);
-                });
-            }
-        }
-
-        function pridejPolozkuEditoru() {
-            const sab = SABLONY.find(x => x.id === edSablonaId) || SABLONY[0];
-            if (sab.skupina === 'pary') {
-                edPolozky.push({ aHtml: '', aImg: '', bHtml: '', bImg: '' });
-            } else {
-                edPolozky.push({ textHtml: '' });
-            }
-            vykresliEditorPolozky();
-        }
-
-        function smazPolozku(idx) {
-            if (edPolozky.length <= 1) return;
-            edPolozky.splice(idx, 1);
-            vykresliEditorPolozky();
-        }
-
-        function posunPolozku(idx, smer) {
-            const novy = idx + smer;
-            if (novy < 0 || novy >= edPolozky.length) return;
-            const tmp = edPolozky[idx];
-            edPolozky[idx] = edPolozky[novy];
-            edPolozky[novy] = tmp;
-            vykresliEditorPolozky();
-        }
-
-        function zamenitSloupce() {
-            edPolozky = edPolozky.map(it => ({
-                aHtml: it.bHtml,
-                aImg: it.bImg,
-                bHtml: it.aHtml,
-                bImg: it.aImg
-            }));
-            vykresliEditorPolozky();
-        }
-
-        // Obrázky v editoru
-        function otevriModalObrazku(idx, pole) {
-            if (typeof idx === 'number') {
-                modalTarget = { index: idx, pole: pole };
-            } else {
-                modalTarget = { ...aktivniFocus };
-            }
-            document.getElementById('img-file-input').value = '';
-            document.getElementById('img-url-input').value = '';
-            document.getElementById('img-modal').style.display = 'flex';
-        }
-
-        function zavriModalObrazku() {
-            document.getElementById('img-modal').style.display = 'none';
-        }
-
-        function potvrdObrazek() {
-            const fileInput = document.getElementById('img-file-input');
-            const urlInput = document.getElementById('img-url-input').value.trim();
-
-            if (fileInput.files && fileInput.files[0]) {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    ulozObrazekDoPolozky(e.target.result);
-                    zavriModalObrazku();
-                };
-                reader.readAsDataURL(fileInput.files[0]);
-            } else if (urlInput) {
-                ulozObrazekDoPolozky(urlInput);
-                zavriModalObrazku();
-            }
-        }
-
-        function ulozObrazekDoPolozky(src) {
-            const item = edPolozky[modalTarget.index];
-            if (!item) return;
-            if (modalTarget.pole === 'a') item.aImg = src;
-            else item.bImg = src;
-            vykresliEditorPolozky();
-        }
-
-        function odeberObrazek(idx, pole) {
-            if (pole === 'a') edPolozky[idx].aImg = '';
-            else edPolozky[idx].bImg = '';
-            vykresliEditorPolozky();
-        }
-
-        // Uložení do Supabase
-        async function ulozitASpustitCviceni() {
-            const statusEl = document.getElementById('editor-save-status');
-            if (!aktualniUzivatel) {
-                alert('Pro uložení cvičení do cloudu se nejdříve přihlas v záložce Účet.');
-                prepniPohled('ucet');
-                return;
-            }
-
-            const sab = SABLONY.find(x => x.id === edSablonaId) || SABLONY[0];
-            const nazev = document.getElementById('ed-nazev').value.trim() || 'Bez názvu';
-            const instrukce = document.getElementById('ed-instrukce').value.trim();
-
-            const vycistene = edPolozky.filter(it => {
-                if (sab.skupina === 'pary') {
-                    return stripHtml(it.aHtml) || it.aImg || stripHtml(it.bHtml) || it.bImg;
-                }
-                return stripHtml(it.textHtml);
-            });
-
-            if (vycistene.length === 0) {
-                statusEl.textContent = 'Vyplň alespoň jednu položku.';
-                return;
-            }
-
-            statusEl.textContent = 'Ukládám do databáze...';
-
-            const payloadData = {
-                sablonaId: sab.id,
-                skupina: sab.skupina,
-                vzhled: edVzhled,
-                instrukce: instrukce,
-                polozky: vycistene
-            };
-
-            const { data, error } = await supabaseClient
-                .from('cviceni')
-                .insert([{
-                    nazev: nazev,
-                    typ: sab.nazev,
-                    data: payloadData,
-                    user_id: aktualniUzivatel.id
-                }])
-                .select()
-                .single();
-
-            if (error) {
-                console.error(error);
-                statusEl.textContent = 'Chyba při ukládání: ' + error.message;
-                return;
-            }
-
-            statusEl.textContent = '';
-            await nactiCviceni();
-            spustCviceni(data);
-        }
-
-        // =========================================================
-        // 4. PŘEHRÁVAČ CVIČENÍ (6 ŠABLON + KOMBINOVÁNÍ + 2 VZHLEDY)
-        // =========================================================
-        let aktivniCviceni = null;
-        let aktivniRezimHry = 'spojte';
-        let aktivniVzhledHry = 'modrobily';
-
-        function spustCviceni(cviceniObj) {
-            aktivniCviceni = cviceniObj;
-            const d = cviceniObj.data || {};
-            aktivniRezimHry = d.sablonaId || 'spojte';
-            aktivniVzhledHry = d.vzhled || 'modrobily';
-
-            nastavVzhledVeHre(aktivniVzhledHry, false);
-            vykresliPrepinacRezimu();
-            vykresliHerniPlochu();
-            prepniPohled('player');
-        }
-
-        function vykresliPrepinacRezimu() {
-            const pills = document.getElementById('player-mode-pills');
-            pills.innerHTML = '';
-            const d = aktivniCviceni.data || {};
-            const puvodniSab = SABLONY.find(s => s.id === d.sablonaId) || SABLONY[0];
-
-            puvodniSab.kompatibilni.forEach(id => {
-                const sab = SABLONY.find(s => s.id === id);
-                if (!sab) return;
-                const btn = document.createElement('button');
-                btn.className = 'mode-pill' + (sab.id === aktivniRezimHry ? ' active' : '');
-                btn.textContent = sab.nazev;
-                btn.onclick = () => {
-                    aktivniRezimHry = sab.id;
-                    vykresliPrepinacRezimu();
-                    vykresliHerniPlochu();
-                };
-                pills.appendChild(btn);
-            });
-        }
-
-        function nastavVzhledVeHre(vzhled, prekreslit = true) {
-            aktivniVzhledHry = vzhled;
-            document.getElementById('pl-theme-modrobily').classList.toggle('active', vzhled === 'modrobily');
-            document.getElementById('pl-theme-karetni').classList.toggle('active', vzhled === 'karetni');
-            const stage = document.getElementById('game-stage');
-            stage.classList.toggle('theme-karetni', vzhled === 'karetni');
-            if (prekreslit) vykresliHerniPlochu();
-        }
-
-        function vykresliHerniPlochu() {
-            const stage = document.getElementById('game-stage');
-            const d = aktivniCviceni.data || {};
-            const polozky = d.polozky || [];
-
-            const headerHtml = `
-                <div class="game-stage-header">
-                    <h2>${escapeHtml(aktivniCviceni.nazev)}</h2>
-                    <p>${d.instrukce ? escapeHtml(d.instrukce) : (SABLONY.find(s => s.id === aktivniRezimHry)?.popis || '')}</p>
-                </div>
-            `;
-
-            if (aktivniRezimHry === 'spojte') renderHraSpojte(stage, headerHtml, polozky);
-            else if (aktivniRezimHry === 'flash') renderHraFlash(stage, headerHtml, polozky);
-            else if (aktivniRezimHry === 'napiste') renderHraNapiste(stage, headerHtml, polozky);
-            else if (aktivniRezimHry === 'zamichani') renderHraZamichani(stage, headerHtml, polozky);
-            else if (aktivniRezimHry === 'dokoncete') renderHraDokoncete(stage, headerHtml, polozky);
-            else if (aktivniRezimHry === 'dvojice') renderHraDvojice(stage, headerHtml, polozky);
-        }
-
-        // --- Šablona 1: Spojte odpovídající ---
-        function renderHraSpojte(stage, headerHtml, polozky) {
-            const zamichane = zamichatPole(polozky.map((p, i) => ({ ...p, origIdx: i })));
-            let vybranyTokenIdx = null;
-            const prirazeno = new Array(polozky.length).fill(null);
-
-            function prekresli() {
-                stage.innerHTML = `
-                    ${headerHtml}
-                    <div class="match-pool" id="spojte-pool"></div>
-                    <div class="match-rows" id="spojte-rows"></div>
-                    <div style="text-align:center; margin-top:24px; display:flex; justify-content:center; gap:12px;">
-                        <button class="btn btn-primary" id="spojte-check">Odeslat odpovědi</button>
-                        <button class="btn btn-secondary" id="spojte-reset">Začít znovu</button>
-                    </div>
-                `;
-
-                const pool = document.getElementById('spojte-pool');
-                zamichane.forEach(tok => {
-                    if (prirazeno.includes(tok.origIdx)) return;
-                    const el = document.createElement('div');
-                    el.className = 'token-chip' + (vybranyTokenIdx === tok.origIdx ? ' selected-token' : '');
-                    el.draggable = true;
-                    el.innerHTML = `${tok.aImg ? `<img src="${tok.aImg}">` : ''}<span>${tok.aHtml || 'Položka'}</span>`;
-                    el.ondragstart = (e) => e.dataTransfer.setData('text/plain', tok.origIdx);
-                    el.onclick = () => {
-                        vybranyTokenIdx = (vybranyTokenIdx === tok.origIdx) ? null : tok.origIdx;
-                        prekresli();
-                    };
-                    pool.appendChild(el);
-                });
-
-                const rows = document.getElementById('spojte-rows');
-                polozky.forEach((cil, rIdx) => {
-                    const row = document.createElement('div');
-                    row.className = 'match-row';
-                    const vlozenyIdx = prirazeno[rIdx];
-                    const vlozenyObj = vlozenyIdx !== null ? polozky[vlozenyIdx] : null;
-
-                    row.innerHTML = `
-                        <div class="drop-slot" data-row="${rIdx}">
-                            ${vlozenyObj ? `${vlozenyObj.aImg ? `<img src="${vlozenyObj.aImg}" style="height:30px;border-radius:4px;margin-right:8px;">` : ''}${vlozenyObj.aHtml}` : 'Přetáhni nebo klikni sem'}
-                        </div>
-                        <div class="def-box">
-                            ${cil.bImg ? `<img src="${cil.bImg}">` : ''}
-                            <div>${cil.bHtml || ''}</div>
-                        </div>
-                    `;
-
-                    const slot = row.querySelector('.drop-slot');
-                    slot.ondragover = (e) => e.preventDefault();
-                    slot.ondrop = (e) => {
-                        e.preventDefault();
-                        const id = parseInt(e.dataTransfer.getData('text/plain'), 10);
-                        prirazeno[rIdx] = id;
-                        vybranyTokenIdx = null;
-                        prekresli();
-                    };
-                    slot.onclick = () => {
-                        if (vybranyTokenIdx !== null) {
-                            prirazeno[rIdx] = vybranyTokenIdx;
-                            vybranyTokenIdx = null;
-                            prekresli();
-                        } else if (prirazeno[rIdx] !== null) {
-                            prirazeno[rIdx] = null;
-                            prekresli();
-                        }
-                    };
-                    rows.appendChild(row);
-                });
-
-                document.getElementById('spojte-check').onclick = () => {
-                    document.querySelectorAll('.drop-slot').forEach((slot, i) => {
-                        slot.classList.remove('correct-slot', 'wrong-slot');
-                        if (prirazeno[i] === i) slot.classList.add('correct-slot');
-                        else slot.classList.add('wrong-slot');
-                    });
-                };
-
-                document.getElementById('spojte-reset').onclick = () => {
-                    prirazeno.fill(null);
-                    vybranyTokenIdx = null;
-                    prekresli();
-                };
-            }
-
-            prekresli();
-        }
-
-        // --- Šablona 2: Flash karty ---
-        function renderHraFlash(stage, headerHtml, polozky) {
-            let index = 0;
-            let otoceno = false;
-
-            function prekresli() {
-                const it = polozky[index];
-                const stranaHtml = otoceno
-                    ? `${it.bImg ? `<img src="${it.bImg}">` : ''}<div>${it.bHtml || 'Prázdná zadní strana'}</div>`
-                    : `${it.aImg ? `<img src="${it.aImg}">` : ''}<div>${it.aHtml || 'Prázdná přední strana'}</div>`;
-
-                stage.innerHTML = `
-                    ${headerHtml}
-                    <div class="flashcard-wrap">
-                        <div class="flashcard" id="fc-card">
-                            <span class="flashcard-side-tag">${otoceno ? 'Odpověď (Zadní strana)' : 'Zadání (Přední strana)'}</span>
-                            <div class="flashcard-content">${stranaHtml}</div>
-                        </div>
-                        <div class="flashcard-nav">
-                            <button class="btn btn-secondary" id="fc-prev" ${index === 0 ? 'disabled' : ''}>Předchozí</button>
-                            <span style="font-weight:700; font-size:14px;">${index + 1} / ${polozky.length}</span>
-                            <button class="btn btn-secondary" id="fc-flip">Otočit kartu</button>
-                            <button class="btn btn-primary" id="fc-next" ${index === polozky.length - 1 ? 'disabled' : ''}>Další</button>
-                        </div>
-                    </div>
-                `;
-
-                document.getElementById('fc-card').onclick = () => { otoceno = !otoceno; prekresli(); };
-                document.getElementById('fc-flip').onclick = () => { otoceno = !otoceno; prekresli(); };
-                document.getElementById('fc-prev').onclick = () => { if (index > 0) { index--; otoceno = false; prekresli(); } };
-                document.getElementById('fc-next').onclick = () => { if (index < polozky.length - 1) { index++; otoceno = false; prekresli(); } };
-            }
-
-            prekresli();
-        }
-
-        // --- Šablona 3: Napište odpověď ---
-        function renderHraNapiste(stage, headerHtml, polozky) {
-            let index = 0;
-            let skore = 0;
-
-            function prekresli() {
-                if (index >= polozky.length) {
-                    stage.innerHTML = `
-                        ${headerHtml}
-                        <div class="type-card">
-                            <h2>Hotovo</h2>
-                            <p style="font-size:18px; font-weight:700;">Správně: ${skore} z ${polozky.length}</p>
-                            <button class="btn btn-primary" onclick="vykresliHerniPlochu()">Hrát znovu</button>
-                        </div>
-                    `;
-                    return;
-                }
-
-                const it = polozky[index];
-                stage.innerHTML = `
-                    ${headerHtml}
-                    <div class="type-card">
-                        <div style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:10px;">Otázka ${index + 1} z ${polozky.length}</div>
-                        ${it.aImg ? `<img src="${it.aImg}" style="max-height:130px; border-radius:10px; margin-bottom:12px;">` : ''}
-                        <div style="font-size:20px; font-weight:700;">${it.aHtml || ''}</div>
-                        <input type="text" class="type-input" id="np-input" placeholder="Napiš svou odpověď...">
-                        <div id="np-feedback" style="min-height:24px; font-weight:600; margin-bottom:12px;"></div>
-                        <button class="btn btn-primary" id="np-submit">Zkontrolovat</button>
-                    </div>
-                `;
-
-                const input = document.getElementById('np-input');
-                const btn = document.getElementById('np-submit');
-                input.focus();
-
-                let zkontrolovano = false;
-                btn.onclick = () => {
-                    if (!zkontrolovano) {
-                        const zadano = input.value.trim().toLowerCase();
-                        const spravne = stripHtml(it.bHtml).trim().toLowerCase();
-                        const fb = document.getElementById('np-feedback');
-                        if (zadano === spravne) {
-                            skore++;
-                            fb.style.color = '#16a34a';
-                            fb.textContent = 'Správně!';
-                        } else {
-                            fb.style.color = '#dc2626';
-                            fb.textContent = 'Správná odpověď: ' + stripHtml(it.bHtml);
-                        }
-                        zkontrolovano = true;
-                        btn.textContent = 'Další otázka';
-                    } else {
-                        index++;
-                        prekresli();
-                    }
-                };
-            }
-
-            prekresli();
-        }
-
-        // --- Šablona 4: Zrušit zamíchání ---
-        function renderHraZamichani(stage, headerHtml, polozky) {
-            const stavy = polozky.map(p => {
-                const cistaVeta = stripHtml(p.textHtml).trim();
-                const spravnaSlova = cistaVeta.split(/\s+/);
-                return {
-                    spravna: spravnaSlova,
-                    zamichana: zamichatPole([...spravnaSlova])
-                };
-            });
-
-            function prekresli() {
-                stage.innerHTML = `${headerHtml}<div id="zm-list"></div>
-                    <div style="text-align:center; margin-top:20px;">
-                        <button class="btn btn-primary" id="zm-check">Zkontrolovat věty</button>
-                    </div>`;
-
-                const list = document.getElementById('zm-list');
-                stavy.forEach((st, sIdx) => {
-                    const block = document.createElement('div');
-                    block.className = 'sentence-block';
-                    block.innerHTML = `<div style="font-size:12px; font-weight:700; opacity:0.7;">Věta ${sIdx + 1} (klikni na slovo pro posun vlevo nebo přetáhni)</div>
-                        <div class="word-bank" id="wb-${sIdx}"></div>`;
-                    list.appendChild(block);
-
-                    const wb = block.querySelector('.word-bank');
-                    st.zamichana.forEach((slovo, wIdx) => {
-                        const chip = document.createElement('div');
-                        chip.className = 'token-chip';
-                        chip.textContent = slovo;
-                        chip.draggable = true;
-                        chip.ondragstart = (e) => e.dataTransfer.setData('text/plain', `${sIdx}:${wIdx}`);
-                        chip.ondragover = (e) => e.preventDefault();
-                        chip.ondrop = (e) => {
-                            e.preventDefault();
-                            const [fromS, fromW] = e.dataTransfer.getData('text/plain').split(':').map(Number);
-                            if (fromS !== sIdx) return;
-                            const presunute = st.zamichana.splice(fromW, 1)[0];
-                            st.zamichana.splice(wIdx, 0, presunute);
-                            prekresli();
-                        };
-                        chip.onclick = () => {
-                            if (wIdx > 0) {
-                                const tmp = st.zamichana[wIdx - 1];
-                                st.zamichana[wIdx - 1] = st.zamichana[wIdx];
-                                st.zamichana[wIdx] = tmp;
-                                prekresli();
-                            }
-                        };
-                        wb.appendChild(chip);
-                    });
-                });
-
-                document.getElementById('zm-check').onclick = () => {
-                    stavy.forEach((st, sIdx) => {
-                        const wb = document.getElementById(`wb-${sIdx}`);
-                        const ok = st.spravna.join(' ') === st.zamichana.join(' ');
-                        wb.style.border = ok ? '2px solid #16a34a' : '2px solid #dc2626';
-                    });
-                };
-            }
-
-            prekresli();
-        }
-
-        // --- Šablona 5: Dokončete větu ---
-        function renderHraDokoncete(stage, headerHtml, polozky) {
-            const spravnaSlova = [];
-            const radky = polozky.map(p => {
-                const text = stripHtml(p.textHtml);
-                return text.replace(/\[([^\]]+)\]/g, (_, slovo) => {
-                    const idx = spravnaSlova.length;
-                    spravnaSlova.push(slovo.trim());
-                    return `{{BLANK_${idx}}}`;
-                });
-            });
-
-            const banka = zamichatPole(spravnaSlova.map((s, i) => ({ slovo: s, id: i })));
-            const vyplneno = new Array(spravnaSlova.length).fill(null);
-            let vybraneId = null;
-
-            function prekresli() {
-                stage.innerHTML = `
-                    ${headerHtml}
-                    <div class="match-pool" id="dk-pool"></div>
-                    <div id="dk-lines"></div>
-                    <div style="text-align:center; margin-top:20px;">
-                        <button class="btn btn-primary" id="dk-check">Zkontrolovat</button>
-                    </div>
-                `;
-
-                const pool = document.getElementById('dk-pool');
-                banka.forEach(item => {
-                    if (vyplneno.includes(item.id)) return;
-                    const chip = document.createElement('div');
-                    chip.className = 'token-chip' + (vybraneId === item.id ? ' selected-token' : '');
-                    chip.textContent = item.slovo;
-                    chip.onclick = () => {
-                        vybraneId = (vybraneId === item.id) ? null : item.id;
-                        prekresli();
-                    };
-                    pool.appendChild(chip);
-                });
-
-                const linesEl = document.getElementById('dk-lines');
-                radky.forEach(r => {
-                    const div = document.createElement('div');
-                    div.className = 'cloze-line';
-                    div.innerHTML = r.replace(/\{\{BLANK_(\d+)\}\}/g, (_, bIdx) => {
-                        const i = Number(bIdx);
-                        const vlozene = vyplneno[i] !== null ? spravnaSlova[vyplneno[i]] : '______';
-                        return `<span class="cloze-blank" data-blank="${i}">${escapeHtml(vlozene)}</span>`;
-                    });
-                    linesEl.appendChild(div);
-                });
-
-                document.querySelectorAll('.cloze-blank').forEach(el => {
-                    const bIdx = Number(el.dataset.blank);
-                    el.onclick = () => {
-                        if (vybraneId !== null) {
-                            vyplneno[bIdx] = vybraneId;
-                            vybraneId = null;
-                            prekresli();
-                        } else if (vyplneno[bIdx] !== null) {
-                            vyplneno[bIdx] = null;
-                            prekresli();
-                        }
-                    };
-                });
-
-                document.getElementById('dk-check').onclick = () => {
-                    document.querySelectorAll('.cloze-blank').forEach(el => {
-                        const bIdx = Number(el.dataset.blank);
-                        const ok = vyplneno[bIdx] !== null && spravnaSlova[vyplneno[bIdx]] === spravnaSlova[bIdx];
-                        el.style.borderColor = ok ? '#16a34a' : '#dc2626';
-                        el.style.background = ok ? '#f0fdf4' : '#fef2f2';
-                    });
-                };
-            }
-
-            prekresli();
-        }
-
-        // --- Šablona 6: Shodné dvojice ---
-        function renderHraDvojice(stage, headerHtml, polozky) {
-            const karty = [];
-            polozky.forEach((p, idx) => {
-                karty.push({ pairId: idx, html: p.aHtml, img: p.aImg, hotovo: false });
-                karty.push({ pairId: idx, html: p.bHtml, img: p.bImg, hotovo: false });
-            });
-            const zamichane = zamichatPole(karty);
-            let vybrana = null;
-
-            function prekresli() {
-                stage.innerHTML = `${headerHtml}<div class="pairs-grid" id="dv-grid"></div>`;
-                const grid = document.getElementById('dv-grid');
-
-                zamichane.forEach((k, idx) => {
-                    const tile = document.createElement('div');
-                    tile.className = 'pair-tile'
-                        + (vybrana === idx ? ' tile-selected' : '')
-                        + (k.hotovo ? ' tile-matched' : '');
-                    tile.innerHTML = `${k.img ? `<img src="${k.img}">` : ''}<div>${k.html || ''}</div>`;
-
-                    tile.onclick = () => {
-                        if (k.hotovo || vybrana === idx) return;
-                        if (vybrana === null) {
-                            vybrana = idx;
-                            prekresli();
-                        } else {
-                            const prvni = zamichane[vybrana];
-                            if (prvni.pairId === k.pairId) {
-                                prvni.hotovo = true;
-                                k.hotovo = true;
-                                vybrana = null;
-                                prekresli();
-                            } else {
-                                vybrana = idx;
-                                prekresli();
-                            }
-                        }
-                    };
-                    grid.appendChild(tile);
-                });
-            }
-
-            prekresli();
-        }
-
-        // =========================================================
-        // 5. DOMOVSKÁ OBRAZOVKA + ÚČET (SUPABASE AUTH & DATA)
-        // =========================================================
-        async function nactiCviceni() {
-            const domuKontejner = document.getElementById('seznam-cviceni');
-            const ucetKontejner = document.getElementById('ucet-seznam-cviceni');
-
-            if (!aktualniUzivatel) {
-                const prazdne = `
-                    <div class="empty-state">
-                        <div class="empty-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="12" cy="7" r="4"></circle>
-                            </svg>
-                        </div>
-                        <h2>Přihlas se ke svému účtu</h2>
-                        <p>Po přihlášení se zde zobrazí všechna tvá uložená cvičení ze všech zařízení.</p>
-                        <button class="btn btn-primary" onclick="prepniPohled('ucet')">Přejít na přihlášení</button>
-                    </div>
-                `;
-                domuKontejner.className = '';
-                domuKontejner.innerHTML = prazdne;
-                return;
-            }
-
-            const { data, error } = await supabaseClient
-                .from('cviceni')
-                .select('*')
-                .eq('user_id', aktualniUzivatel.id)
-                .order('id', { ascending: false });
-
-            if (error) {
-                console.error(error);
-                return;
-            }
-
-            mojeCviceni = data || [];
-            vykresliSeznamCviceni(domuKontejner);
-            vykresliSeznamCviceni(ucetKontejner);
-        }
-
-        function vykresliSeznamCviceni(kontejner) {
-            if (!kontejner) return;
-            if (mojeCviceni.length === 0) {
-                kontejner.className = '';
-                kontejner.innerHTML = `
-                    <div class="empty-state">
-                        <div class="empty-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-                            </svg>
-                        </div>
-                        <h2>Zatím nemáš žádná cvičení</h2>
-                        <p>Klikni na Vytvořit, vyber si jednu ze šablon a ulož svou první aktivitu.</p>
-                        <button class="btn btn-primary" onclick="otevriNovyEditor()">Vytvořit první cvičení</button>
-                    </div>
-                `;
-                return;
-            }
-
-            kontejner.className = 'exercises-grid';
-            kontejner.innerHTML = '';
-
-            mojeCviceni.forEach(cv => {
-                const pocetPolozek = cv.data?.polozky?.length || 0;
-                const karta = document.createElement('div');
-                karta.className = 'card';
-                karta.innerHTML = `
-                    <div>
-                        <div class="card-top">
-                            <span class="card-badge">${escapeHtml(cv.typ)}</span>
-                            <button class="btn-danger-ghost" title="Smazat cvičení" onclick="smazatCviceni(${cv.id}, event)">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14H6L5 6"></path></svg>
-                            </button>
-                        </div>
-                        <h3 class="card-title">${escapeHtml(cv.nazev)}</h3>
-                        <div class="card-meta">${pocetPolozek} položek • ${cv.data?.vzhled === 'karetni' ? 'Karetní vzhled' : 'Modro-bílý vzhled'}</div>
-                    </div>
-                    <div class="card-actions">
-                        <button class="btn btn-primary" style="width:100%;" onclick="spustCviceniPodleId(${cv.id})">Spustit aktivitu</button>
-                    </div>
-                `;
-                kontejner.appendChild(karta);
-            });
-        }
-
-        function spustCviceniPodleId(id) {
-            const cv = mojeCviceni.find(x => x.id === id);
-            if (cv) spustCviceni(cv);
-        }
-
-        async function smazatCviceni(id, event) {
-            event.stopPropagation();
-            if (!confirm('Opravdu chceš toto cvičení smazat?')) return;
-            await supabaseClient.from('cviceni').delete().eq('id', id);
-            nactiCviceni();
-        }
-
-        // Auth funkce
-        function prepniAuthTab(rezim) {
-            authRezim = rezim;
-            document.getElementById('tab-login').classList.toggle('active', rezim === 'login');
-            document.getElementById('tab-register').classList.toggle('active', rezim === 'register');
-            document.getElementById('auth-submit-btn').textContent = rezim === 'login' ? 'Přihlásit se' : 'Vytvořit účet';
-            document.getElementById('auth-status').className = 'status-msg';
-        }
-
-        async function odeslatAuth() {
-            const email = document.getElementById('auth-email').value.trim();
-            const password = document.getElementById('auth-password').value;
-            const status = document.getElementById('auth-status');
-
-            if (!email || !password) {
-                status.className = 'status-msg error';
-                status.textContent = 'Vyplň prosím e-mail i heslo.';
-                return;
-            }
-
-            if (authRezim === 'login') {
-                const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-                if (error) {
-                    status.className = 'status-msg error';
-                    status.textContent = 'Chyba přihlášení: ' + error.message;
-                }
-            } else {
-                const { error } = await supabaseClient.auth.signUp({ email, password });
-                if (error) {
-                    status.className = 'status-msg error';
-                    status.textContent = 'Chyba registrace: ' + error.message;
-                } else {
-                    status.className = 'status-msg success';
-                    status.textContent = 'Účet byl vytvořen. Pokud není vyžadováno potvrzení e-mailem, jsi přihlášen.';
-                }
-            }
-        }
-
-        async function prihlasitGooglem() {
-            const { error } = await supabaseClient.auth.signInWithOAuth({
-                provider: 'google',
-                options: {
-                    redirectTo: window.location.origin + window.location.pathname
-                }
-            });
-            if (error) {
-                const status = document.getElementById('auth-status');
-                status.className = 'status-msg error';
-                status.textContent = 'Google přihlášení není v Supabase zatím aktivní: ' + error.message;
-            }
-        }
-
-        async function odhlasitSe() {
-            await supabaseClient.auth.signOut();
-        }
-
-        function aktualizujStavUzivatele(session) {
-            aktualniUzivatel = session?.user || null;
-            const badge = document.getElementById('nav-user-badge');
-            const blokNeprihlasen = document.getElementById('ucet- neprihlasen');
-            const blokPrihlasen = document.getElementById('ucet-prihlasen');
-
-            if (aktualniUzivatel) {
-                badge.textContent = aktualniUzivatel.email;
-                blokNeprihlasen.style.display = 'none';
-                blokPrihlasen.style.display = 'block';
-                document.getElementById('profil-email-text').textContent = 'Přihlášen jako ' + aktualniUzivatel.email;
-            } else {
-                badge.textContent = 'Nepřihlášen';
-                blokNeprihlasen.style.display = 'block';
-                blokPrihlasen.style.display = 'none';
-            }
-
-            nactiCviceni();
-        }
-
-        supabaseClient.auth.onAuthStateChange((_event, session) => {
-            aktualizujStavUzivatele(session);
+        render();
+      };
+    }
+  }
+
+  function bindEditorEvents() {
+    const applyFmt = (rowIdx, side, mode) => {
+      const target = state.draft.items[rowIdx];
+      if (!target) return;
+      const cur = target[side] || "";
+      if (mode === "omega") target[side] = cur + "Ω";
+      else if (mode === "sup") target[side] = cur + "²";
+      else if (mode === "sub") target[side] = cur + "₂";
+      else if (mode === "bold") target[side] = cur ? `**${cur}**` : "**text**";
+      render();
+    };
+
+    document.getElementById("btnOpenAi").onclick = () => {
+      state.aiModalOpen = true;
+      renderAiModal();
+    };
+
+    document.getElementById("edStepTemplate").onclick = () => {
+      const order = TEMPLATES.map((t) => t.id);
+      state.draft.template = order[(order.indexOf(state.draft.template) + 1) % order.length];
+      render();
+      showToast("Šablona přepnuta.");
+    };
+
+    document.getElementById("edStepPlay").onclick = async () => {
+      const saved = await persistActivity(state.draft);
+      openPreview(saved.id, true);
+    };
+
+    document.getElementById("edTitle").oninput = (e) => { state.draft.title = e.target.value; };
+
+    const toggleInst = document.getElementById("edToggleInstructions");
+    if (toggleInst) {
+      toggleInst.onclick = () => { state.draft.showInstructions = !state.draft.showInstructions; render(); };
+    }
+
+    const instInput = document.getElementById("edInstructions");
+    if (instInput) {
+      instInput.oninput = (e) => { state.draft.instructions = e.target.value; };
+    }
+
+    document.querySelectorAll('input[name="edSides"]').forEach((radio) => {
+      radio.onchange = (e) => { state.draft.twoSided = e.target.value === "two"; render(); };
+    });
+
+    document.getElementById("edStyle").onchange = (e) => { state.draft.style = e.target.value; };
+
+    const swapBtn = document.getElementById("edSwapCols");
+    if (swapBtn) {
+      swapBtn.onclick = () => {
+        state.draft.items.forEach((it) => {
+          const tmp = it.prompt;
+          it.prompt = it.answer;
+          it.answer = tmp;
         });
+        render();
+        showToast("Sloupce zaměněny.");
+      };
+    }
 
-        // =========================================================
-        // 6. NAVIGACE A POMOCNÉ FUNKCE
-        // =========================================================
-        function prepniPohled(pohled) {
-            document.getElementById('view-domu').style.display = pohled === 'domu' ? 'block' : 'none';
-            document.getElementById('view-editor').style.display = pohled === 'editor' ? 'block' : 'none';
-            document.getElementById('view-player').style.display = pohled === 'player' ? 'block' : 'none';
-            document.getElementById('view-ucet').style.display = pohled === 'ucet' ? 'block' : 'none';
+    document.querySelectorAll("[data-row-prompt]").forEach((inp) => {
+      const idx = Number(inp.dataset.rowPrompt);
+      inp.onfocus = () => {
+        state.activeCell = { row: idx, side: "prompt" };
+        render();
+        setTimeout(() => document.querySelector(`[data-row-prompt="${idx}"]`)?.focus(), 0);
+      };
+      inp.oninput = (e) => { state.draft.items[idx].prompt = e.target.value; };
+    });
 
-            document.getElementById('nav-domu').classList.toggle('active', pohled === 'domu');
-            document.getElementById('nav-editor').classList.toggle('active', pohled === 'editor');
-            document.getElementById('nav-ucet').classList.toggle('active', pohled === 'ucet');
+    document.querySelectorAll("[data-row-answer]").forEach((inp) => {
+      const idx = Number(inp.dataset.rowAnswer);
+      inp.onfocus = () => {
+        state.activeCell = { row: idx, side: "answer" };
+        render();
+        setTimeout(() => document.querySelector(`[data-row-answer="${idx}"]`)?.focus(), 0);
+      };
+      inp.oninput = (e) => { state.draft.items[idx].answer = e.target.value; };
+    });
+
+    document.querySelectorAll("[data-fmt]").forEach((btn) => {
+      btn.onmousedown = (e) => {
+        e.preventDefault();
+        const bar = btn.closest(".ed-fmt-bar");
+        applyFmt(Number(bar.dataset.fmtRow), bar.dataset.fmtSide, btn.dataset.fmt);
+      };
+    });
+
+    document.querySelectorAll("[data-insert-omega]").forEach((btn) => {
+      btn.onclick = () => {
+        const [r, side] = btn.dataset.insertOmega.split(":");
+        applyFmt(Number(r), side, "omega");
+      };
+    });
+
+    document.querySelectorAll("[data-move-up]").forEach((btn) => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.moveUp);
+        if (idx > 0) {
+          const arr = state.draft.items;
+          [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+          render();
         }
+      };
+    });
 
-        function zamichatPole(arr) {
-            for (let i = arr.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [arr[i], arr[j]] = [arr[j], arr[i]];
-            }
-            return arr;
+    document.querySelectorAll("[data-move-down]").forEach((btn) => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.moveDown);
+        if (idx < state.draft.items.length - 1) {
+          const arr = state.draft.items;
+          [arr[idx], arr[idx + 1]] = [arr[idx + 1], arr[idx]];
+          render();
         }
+      };
+    });
 
-        function stripHtml(html) {
-            const tmp = document.createElement('div');
-            tmp.innerHTML = html || '';
-            return tmp.textContent || tmp.innerText || '';
+    document.querySelectorAll("[data-remove-row]").forEach((btn) => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.removeRow);
+        if (state.draft.items.length > 1) {
+          state.draft.items.splice(idx, 1);
+          render();
         }
+      };
+    });
 
-        function escapeHtml(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
-        }
+    document.getElementById("btnAddRow").onclick = () => {
+      if (state.draft.items.length < 100) {
+        state.draft.items.push({ prompt: "", answer: "" });
+        render();
+      }
+    };
 
-        // Start
-        supabaseClient.auth.getSession().then(({ data: { session } }) => {
-            aktualizujStavUzivatele(session);
-        });
-    </script>
+    document.getElementById("btnSaveEditor").onclick = async () => {
+      state.activeCell = null;
+      const saved = await persistActivity(state.draft);
+      openPreview(saved.id, true);
+    };
+  }
+
+  function bindAuthEvents() {
+    document.getElementById("btnGoogleLogin").onclick = signInGoogle;
+    document.getElementById("btnEmailSignIn").onclick = () => {
+      signInEmail(document.getElementById("authEmail").value.trim(), document.getElementById("authPassword").value, false);
+    };
+    document.getElementById("btnEmailSignUp").onclick = () => {
+      signInEmail(document.getElementById("authEmail").value.trim(), document.getElementById("authPassword").value, true);
+    };
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function shuffleDeterministic(arr, seed) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = (seed + i * 3) % (i + 1);
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  document.getElementById("homeBrand").onclick = (e) => {
+    e.preventDefault();
+    stopTimer();
+    state.view = "list";
+    render();
+  };
+  document.getElementById("navMyActivities").onclick = () => {
+    stopTimer();
+    state.view = "list";
+    render();
+  };
+  document.getElementById("navCreate").onclick = () => openEditor(null);
+
+  (async function boot() {
+    await initAuth();
+    await fetchActivities();
+    render();
+  })();
+</script>
 </body>
 </html>
